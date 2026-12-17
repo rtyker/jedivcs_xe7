@@ -53,7 +53,7 @@ type
     {$IFNDEF NOFORMS}
     function ShowInputForm: TModalResult; virtual;
     {$ENDIF ~NOFORMS}
-    function  WaitForAnswer(Timeout: Integer): Boolean; {$ifndef FPC}override;{$endif}
+    function  WaitForAnswer(Timeout: Integer): Boolean; override;
 
     property FunctionCode: AnsiString read FFunctionCode;
     property RequestTimeout: Cardinal read FRequestTimeout write FRequestTimeout;
@@ -548,29 +548,7 @@ function TJVCSClientObject.WaitForAnswer(Timeout: Integer): Boolean;
 var
   TimeoutTick: Cardinal;
 begin
-  // testing
   Result := inherited WaitForAnswer(Timeout);
-  Exit;
-
-  if Timeout < 0 then
-    Timeout := 0;
-  TimeoutTick := GetTickCount + Cardinal(Timeout);
-  while TimeoutTick > GetTickCount do
-  begin
-    if FAnswerArrived then
-      Break;
-    if Assigned(FAppSrvClient) and Assigned(FAppSrvClient.ClientSocket) then
-    begin
-      FAppSrvClient.ClientSocket.ProcessMessages;
-      if FAppSrvClient.State = cstReady then
-        Break;
-    end;
-    Sleep(0);
-  end;
-  Result := FAnswerArrived;
-  if not Result then
-    if Assigned(FAppSrvClient) then
-      FAppSrvClient.Close;
 end;
 
 end.

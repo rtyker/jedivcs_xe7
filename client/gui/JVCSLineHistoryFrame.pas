@@ -1,8 +1,5 @@
 unit JVCSLineHistoryFrame;
 
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 {$I jedi.inc}
 

@@ -1,8 +1,5 @@
 unit CipherLz;
 
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 interface
 

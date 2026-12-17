@@ -35,18 +35,15 @@ unit AbPPMd;
 
 interface
 
-{$IFDEF MSWINDOWS}
 
 uses
   Classes;
 
 procedure DecompressPPMd(aSrc, aDes: TStream);
 
-{$ENDIF}
 
 implementation
 
-{$IFDEF MSWINDOWS}
 
 uses
   Windows,
@@ -308,6 +305,5 @@ begin
   end;
 end;
 
-{$ENDIF}
 
 end.

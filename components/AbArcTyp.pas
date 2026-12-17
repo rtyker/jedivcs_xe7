@@ -633,18 +633,10 @@ end;
 { -------------------------------------------------------------------------- }
 function TAbArchiveItem.GetNativeFileAttributes : Integer;
 begin
-  {$IFDEF MSWINDOWS}
   if IsDirectory then
     Result := faDirectory
   else
     Result := 0;
-  {$ENDIF}
-  {$IFDEF POSIX}
-  if IsDirectory then
-    Result := AB_FPERMISSION_GENERIC or AB_FPERMISSION_OWNEREXECUTE
-  else
-    Result := AB_FPERMISSION_GENERIC;
-  {$ENDIF}
 end;
 { -------------------------------------------------------------------------- }
 function TAbArchiveItem.GetStoredPath : string;
@@ -1549,7 +1541,6 @@ var
   lValue: string;
 begin
   lValue := Value;
-  {$IFDEF MSWINDOWS}
   if DOSMode then begin
     {Add the base directory to the filename before converting }
     {the file spec to the short filespec format. }
@@ -1561,7 +1552,6 @@ begin
     end;
     lValue := AbGetShortFileSpec(lValue);
   end;
-  {$ENDIF}
 
   {strip drive stuff}
   if soStripDrive in StoreOptions then

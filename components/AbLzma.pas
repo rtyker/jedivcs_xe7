@@ -36,10 +36,6 @@ unit AbLZMA;
 
 interface
 
-{$IFDEF MSWINDOWS}
-{$IFDEF CPUX64}
-{$HINTS OFF}
-{$ENDIF}
 uses
   Classes, Windows, SysUtils, AbCrtl, AbUtils;
 
@@ -269,10 +265,6 @@ function LzmaEncode(dest: PByte; var destLen: size_t; src: PByte;
 
 
 { CpuArch.h declarations =================================================== }
-{$IFDEF CPUX64}
-procedure CPU_IsSupported_AVX2; external {$IFDEF USE_LIBLZMA}liblzma{$ENDIF};
-procedure CPU_IsSupported_SSE41; external {$IFDEF USE_LIBLZMA}liblzma{$ENDIF};
-{$ENDIF}
 
 { LzFind.h declarations ==================================================== }
 
@@ -344,11 +336,9 @@ procedure RaiseLzmaException(AResultCode: SRes);
   {$L Win64\Threads.o}
 {$IFEND}
 
-{$ENDIF}
 
 implementation
 
-{$IFDEF MSWINDOWS}
 
 { Error handling =========================================================== }
 
@@ -673,6 +663,5 @@ initialization
   // The LZMA routines are multithreaded and use the Delphi memory manager.
   IsMultiThread := True;
 
-{$ENDIF}
 
 end.

@@ -199,11 +199,7 @@ begin
     Exit;
   (* Step 1 : translate the separator to local settings *)
   for I := 1 to Length(GMTStr) do
-    {$IFDEF UNICODE}
     if not CharInSet(GMTStr[I], ['0'..'9', '+', '-', 'E']) then
-    {$ELSE ~UNICODE}
-    if not (GMTStr[I] in ['0'..'9', '+', '-', 'E']) then
-    {$ENDIF ~UNICODE}
     begin
       System.Delete(GMTStr, I, 1);
       System.Insert(FormatSettings.DecimalSeparator, GMTStr, I);

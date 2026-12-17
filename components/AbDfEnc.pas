@@ -808,9 +808,7 @@ var
   lLog: TAbLogger;
   lSourceStartPos: Int64;
 begin
-{$IF COMPILERVERSION < 32}
   Result := 0;
-{$ENDIF}
 
   {pre-conditions: streams are allocated,
                    options enable some kind of archiving}

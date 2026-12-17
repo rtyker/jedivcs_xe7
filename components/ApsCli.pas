@@ -3,9 +3,6 @@ unit ApsCli;
 interface
 
 { Modified by F. Libaud }
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 {$I MWDefs.inc}
 

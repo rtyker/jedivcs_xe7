@@ -68,9 +68,6 @@ unit Lzh;
 
 {$R-} { NO range checking !! }
 
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 interface
 
@@ -78,11 +75,7 @@ interface
 uses
   System.SysUtils;
 
-{$IFDEF WIN32}
 type Int16 = SmallInt;
-{$ELSE}
-type Int16 = Integer;
-{$ENDIF}
 
 {.$DEFINE DEBUG}
 {$IFDEF DEBUG}

@@ -1,8 +1,5 @@
 unit IcsLogger;
 
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 {$B-}              { Enable partial boolean evaluation   }
 {$T-}              { Untyped pointers                    }
@@ -15,17 +12,11 @@ unit IcsLogger;
     {$H+}            { Use long Strings                    }
     {$J+}            { Allow typed constant to be modified }
 {$ENDIF}
-{$IFDEF BCB3_UP}
-    {$ObjExportAll On}
-{$ENDIF}
 
 { If NO_ADV_MT is defined, then there is less multithread code compiled.    }
 
 {#$DEFINE NO_ADV_MT}
 
-{$IFDEF DELPHI1}
-    {$DEFINE NO_ADV_MT}
-{$ENDIF}
 
 interface
 
@@ -93,12 +84,7 @@ type
                                                          write SetOnIcsLogEvent;
     end;
 
-{$IFDEF CLR}
-  TOutputDebugStringType = type String;
-{$ENDIF}
-{$IFDEF MSWINDOWS}
   TOutputDebugStringType = PChar;
-{$ENDIF}
 
 function IcsLoggerAddTimeStamp: String;
 procedure Register;
@@ -182,24 +168,11 @@ end;
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
 procedure TIcsLogger.WriteToLogFile(const S: String);
-{$IFDEF CLR}
-var
-    Ascii : ASCIIEncoding;
-    B     : TBytes;
-begin
-    if not Assigned(FLogFile) then
-        InternalOpenLogFile;
-    Ascii := ASCIIEncoding.Create;
-    B     := Ascii.GetBytes(S);
-    FLogFile.Write(B, Length(B));
-end;
-{$ELSE}
 begin
     if not Assigned(FLogFile) then
         InternalOpenLogFile;
     FLogFile.Write(PChar(S)^, Length(S));
 end;
-{$ENDIF}
 
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}

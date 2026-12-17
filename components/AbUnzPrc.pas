@@ -128,9 +128,7 @@ type
 implementation
 
 uses
-  {$IFDEF MSWINDOWS}
   Windows,
-  {$ENDIF}
   SysUtils,
   {$IFDEF UnzipBzip2Support}
   AbBzip2,
@@ -604,9 +602,7 @@ var
   end;
 
 begin
-{$IF COMPILERVERSION < 32}
   D := 0;
-{$ENDIF}
 
   GetMem(Followers, SizeOf(TAbFollowerSets));
   try

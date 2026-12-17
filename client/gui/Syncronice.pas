@@ -1,9 +1,6 @@
 unit Syncronice;
 
 // Added by F. Libaud
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 {$I jedi.inc}
 {$I compopt.inc}
@@ -1618,7 +1615,7 @@ begin
 
     if rbNewfldr.Checked then
     begin
-      if not DirectoryExists(rcbxNewFolder.Text) then
+      if not System.SysUtils.DirectoryExists(rcbxNewFolder.Text) then
       begin
         MessageBox(WindowHandle, PChar(JVCSRES_Target_folder_cannot_be_blank46_Define_a_target_folder_and_retry46), cMsgBoxCaption,
           MB_OK or MB_ICONEXCLAMATION);

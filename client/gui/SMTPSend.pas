@@ -1,9 +1,6 @@
 unit SMTPSend;
 
 // Added by F. Libaud
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 interface
 

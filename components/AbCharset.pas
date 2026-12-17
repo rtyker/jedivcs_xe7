@@ -37,7 +37,7 @@ unit AbCharset;
 interface
 
 uses
-  SysUtils{$IFDEF MSWINDOWS}, Windows{$ENDIF};
+  SysUtils, Windows;
 
 type
   TAbCharSet = (csASCII, csANSI, csUTF8);
@@ -52,10 +52,8 @@ function AbStringToUnixBytes(const aValue: string): TBytes;
 
 function AbSysCharSetIsUTF8: Boolean;
 
-{$IFDEF MSWINDOWS}
 function AbTryEncode(const aValue: UnicodeString; aCodePage: UINT;
   aAllowBestFit: Boolean; out aResult: AnsiString): Boolean;
-{$ENDIF}
 
 implementation
 
@@ -92,7 +90,6 @@ end;
 { -------------------------------------------------------------------------- }
 function AbIsOEM(const aValue: TBytes): Boolean;
 // Detect whether a string of bytes is likely to be the system's ANSI or OEM codepage
-{$IFDEF MSWINDOWS}
 const
   // Byte values of alpha-numeric characters in OEM and ANSI codepages.
   // Excludes NBSP, ordinal indicators, exponents, the florin symbol, and, for
@@ -234,26 +231,10 @@ begin
   if IsANSI then
     Result := False;
 end;
-{$ELSE !MSWINDOWS}
-begin
-  Result := False;
-end;
-{$ENDIF !MSWINDOWS}
 { -------------------------------------------------------------------------- }
 function AbSysCharSetIsUTF8: Boolean;
 begin
-  {$IFDEF MACOS}
-  Result := True;
-  {$ENDIF}
-  {$IFDEF MSWINDOWS}
   Result := False;
-  {$ENDIF}
-  {$IFDEF ANDROID}
-  Result := True;
-  {$ENDIF}
-  {$IFDEF LINUX}
-  Result := True;
-  {$ENDIF}
 end;
 { -------------------------------------------------------------------------- }
 function AbRawBytesToString(const aValue: TBytes): string;
@@ -264,13 +245,11 @@ begin
       Result := TEncoding.ASCII.GetString(aValue);
 
     csANSI: begin
-      {$IFDEF MSWINDOWS}
       if AbIsOEM(aValue) then begin
         SetLength(Result, Length(aValue));
         OemToCharBuff(PAnsiChar(@aValue[0]), PChar(Result), AbToUInt32(Length(Result)));
       end
       else
-      {$ENDIF}
         Result := TEncoding.ANSI.GetString(aValue);
     end;
 
@@ -287,7 +266,6 @@ begin
   Result := TEncoding.UTF8.GetBytes(aValue);
 end;
 { -------------------------------------------------------------------------- }
-{$IFDEF MSWINDOWS}
 function AbTryEncode(const aValue: UnicodeString; aCodePage: UINT;
   aAllowBestFit: Boolean; out aResult: AnsiString): Boolean;
 // Try to encode the given Unicode string as the requested codepage
@@ -308,7 +286,6 @@ begin
     Result := not UsedDefault;
   end;
 end;
-{$ENDIF MSWINDOWS}
 
 end.
 

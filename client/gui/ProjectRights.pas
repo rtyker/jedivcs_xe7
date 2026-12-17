@@ -1,9 +1,6 @@
 unit ProjectRights;
 
 // Added by F. Libaud
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 {$I jedi.inc}
 {$I compopt.inc}

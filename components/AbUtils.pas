@@ -36,21 +36,7 @@ unit AbUtils;
 interface
 
 uses
-{$IFDEF MSWINDOWS}
   Windows,
-{$ENDIF}
-{$IFDEF POSIX}
-  Posix.SysStatvfs,
-  Posix.SysStat,
-  Posix.Utime,
-  Posix.Base,
-  Posix.Unistd,
-  Posix.Fcntl,
-  Posix.SysTypes,
-{$ENDIF}
-{$IFDEF POSIX}
-  DateUtils,
-{$ENDIF}
   Types,
   SysUtils,
   Classes,
@@ -78,7 +64,7 @@ const
   AbUnixPathSep   = ':';
   AbDosAnyFile    = '*.*';
   AbUnixAnyFile   = '*';
-  AbAnyFile       = {$IFDEF POSIX} AbUnixAnyFile; {$ELSE} AbDosAnyFile; {$ENDIF}
+  AbAnyFile       =  AbDosAnyFile; 
   AbThisDir       = '.';
   AbParentDir     = '..';
 
@@ -90,10 +76,8 @@ type
   PtrInt = NativeInt;
   PtrUInt = NativeUInt;
 
-{$IF COMPILERVERSION <= 35}
   TBufferedFileStream = class(TFileStream)
   end;
-{$IFEND}
 
 { System-encoded SBCS string (formerly AnsiString) }
 type
@@ -205,9 +189,7 @@ type
   function AbGetPathType( const Value : string ) : TAbPathType;
     {returns path type - none, relative or absolute}
 
-  {$IFDEF MSWINDOWS}
   function AbGetShortFileSpec(const LongFileSpec : string ) : string;
-  {$ENDIF}
 
   procedure AbIncFilename( var Filename : string; Value : Word );
 
@@ -293,7 +275,7 @@ type
     Time: TDateTime;
     Size: Int64;
     Attr: Integer;
-    Mode: {$IFDEF POSIX}mode_t{$ELSE}Cardinal{$ENDIF};
+    Mode: Cardinal;
   end;
 
   function AbFileGetAttrEx(const aFileName: string; out aAttr: TAbAttrExRec) : Boolean;
@@ -364,60 +346,24 @@ uses
   AbConst,
   AbExcept;
 
-{$IFNDEF LINUX}
-{$IFDEF POSIX}
-function mktemp(template: MarshaledAString): MarshaledAString; cdecl; external libc name _PU + 'mktemp';
-{$ENDIF}
-{$ENDIF}
 
 {===platform independent routines for platform dependent stuff=======}
 function ExtractShortName(const SR : TSearchRec) : string;
 begin
-  {$IFDEF MSWINDOWS}
   {$WARN SYMBOL_PLATFORM OFF}
   if SR.FindData.cAlternateFileName[0] <> #0 then
     Result := SR.FindData.cAlternateFileName
   else
     Result := SR.FindData.cFileName;
   {$WARN SYMBOL_PLATFORM ON}
-  {$ENDIF}
-  {$IFDEF POSIX}
-  Result := SR.Name;
-  {$ENDIF}
 end;
 {====================================================================}
 
 
 { ========================================================================== }
 function AbCopyFile(const Source, Destination: string; FailIfExists: Boolean): Boolean;
-{$IFDEF POSIX}
-var
-  DesStream, SrcStream: TBufferedFileStream;
-{$ENDIF}
 begin
-{$IFDEF POSIX}
-  Result := False;
-  if not FailIfExists or not FileExists(Destination) then
-    try
-      SrcStream := TBufferedFileStream.Create(Source, fmOpenRead or fmShareDenyWrite);
-      try
-        DesStream := TBufferedFileStream.Create(Destination, fmCreate);
-        try
-          DesStream.CopyFrom(SrcStream, 0);
-          Result := True;
-        finally
-          DesStream.Free;
-        end;
-      finally
-        SrcStream.Free;
-      end;
-    except
-      // Ignore errors and just return false
-    end;
-{$ENDIF UNIX}
-{$IFDEF MSWINDOWS}
   Result := CopyFile(PChar(Source), PChar(Destination), FailIfExists);
-{$ENDIF MSWINDOWS}
 end;
 { -------------------------------------------------------------------------- }
 procedure AbCreateDirectory( const Path : string );
@@ -459,15 +405,8 @@ end;
 function AbGetTempFile(const Dir : string; CreateIt : Boolean) : string;
 var
   TempPath : string;
-{$IFDEF MSWINDOWS}
   FileNameZ : array [0..259] of char;
-{$ENDIF}
 {$IFNDEF LINUX64}
-{$IFDEF POSIX}
-  hFile: Integer;
-  FileName: AbSysString;
-  M: TMarshaller;
-{$ENDIF}
 {$ENDIF}
 {$IFDEF LINUX64}
   function RandomName: string;
@@ -483,25 +422,13 @@ begin
     TempPath := Dir
   else
     TempPath := TPath.GetTempPath;
-{$IFDEF MSWINDOWS}
   GetTempFileName(PChar(TempPath), 'VMS', Word(not CreateIt), FileNameZ);
   Result := string(FileNameZ);
-{$ENDIF}
 {$IFDEF LINUX64}
   repeat
     Result := TPath.Combine(TempPath, RandomName);
   until (not FileExists(Result, False));
 {$ELSE}
-{$IFDEF POSIX}
-  FileName := TPath.Combine(TPath.GetTempPath, 'VMSXXXXXX');
-  mktemp(M.AsAnsi(FileName).ToPointer);
-  Result := FileName;
-  if CreateIt then begin
-    hFile := FileCreate(Result);
-    if hFile <> -1 then
-      FileClose(hFile);
-  end;
-{$ENDIF}
 {$ENDIF LINUX}
 end;
 { -------------------------------------------------------------------------- }
@@ -519,12 +446,9 @@ begin
 end;
 { -------------------------------------------------------------------------- }
 function AbDriveIsRemovable(const ArchiveName : string) : Boolean;
-{$IFDEF MSWINDOWS}
 var
   Path: string;
-{$ENDIF}
 begin
-{$IFDEF MSWINDOWS}
   Path := ExpandFileName(ArchiveName);
   if AnsiStartsText('\\?\UNC\', Path) then
     Delete(Path, 1, 8)
@@ -532,16 +456,11 @@ begin
     Delete(Path, 1, 4);
   Path := IncludeTrailingPathDelimiter(ExtractFileDrive(Path));
   Result := GetDriveType(PChar(Path)) = DRIVE_REMOVABLE;
-{$ENDIF}
-{$IFDEF POSIX}
-  Result := False;
-{$ENDIF}
 end;
 { -------------------------------------------------------------------------- }
 function AbGetDriveFreeSpace(const ArchiveName : string) : Int64;
 { attempt to find free space (in bytes) on drive/volume,
   returns -1 if fails for some reason }
-{$IFDEF MSWINDOWS}
 var
   FreeAvailable, TotalSpace: Int64;
 begin
@@ -550,17 +469,6 @@ begin
     Result := FreeAvailable
   else
     Result := -1;
-{$ENDIF}
-{$IFDEF POSIX}
-//var
-//  FStats : _statvfs;
-begin
-  Result := -1;
-//  if statvfs(PAnsiChar(AbSysString(ExtractFilePath(ArchiveName))), FStats) = 0 then
-//    Result := Int64(FStats.f_bavail) * Int64(FStats.f_bsize)
-//  else
-//    Result := -1;
-{$ENDIF}
 end;
 { -------------------------------------------------------------------------- }
 function AbFileMatch(FileName: string; FileMask: string ): Boolean;
@@ -677,20 +585,13 @@ function AbGetPathType( const Value : string ) : TAbPathType;
 { returns path type - none, relative or absolute }
 begin
   Result := ptNone;
-{$IFDEF MSWINDOWS}
 {check for drive/unc info}
   if ( Pos( '\\', Value ) > 0 ) or ( Pos( ':', Value ) > 0 ) then
-{$ENDIF MSWINDOWS}
-{$IFDEF POSIX}
-{ UNIX absolute paths start with a slash }
-  if (Value.Chars[0] = AbPathDelim) then
-{$ENDIF UNIX}
     Result := ptAbsolute
   else if ( Pos( AbPathDelim, Value ) > 0 ) or ( Pos( AB_ZIPPATHDELIM, Value ) > 0 ) then
     Result := ptRelative;
 end;
 { -------------------------------------------------------------------------- }
-{$IFDEF MSWINDOWS}
 {$WARN SYMBOL_PLATFORM OFF}
 function AbGetShortFileSpec(const LongFileSpec : string ) : string;
 var
@@ -736,7 +637,6 @@ begin
   end;
 end;
 {$WARN SYMBOL_PLATFORM ON}
-{$ENDIF}
 { -------------------------------------------------------------------------- }
 procedure AbIncFilename( var Filename : string; Value : Word );
 { place value at the end of filename, e.g. Files.C04 }
@@ -984,18 +884,11 @@ begin
   if Length(Temp) > 11 then
     SetLength(Temp, 11);
   StrPCopy(Vol, Temp);
-{$IFDEF MSWINDOWS}
   if Windows.SetVolumeLabel(Root, Vol) then
     Result := 0
   else Result := GetLastError;
-{$ENDIF MSWINDOWS}
-{$IFDEF POSIX}
-{ Volume labels not supported on Unix }
-  Result := 0;
-{$ENDIF UNIX}
 end;
 { -------------------------------------------------------------------------- }
-{$IFDEF MSWINDOWS}
 function AbOffsetFromUTC: Integer;
 { local timezone's offset from UTC in seconds (UTC = local + bias) }
 var
@@ -1013,11 +906,9 @@ case GetTimeZoneInformation(TZI) of
 	end;
 Result := Result * SecondsInMinute;
 end;
-{$ENDIF}
 { -------------------------------------------------------------------------- }
 function AbUnixTimeToLocalDateTime(UnixTime : Int64) : TDateTime;
 { convert UTC unix date to Delphi TDateTime in local timezone }
-{$IFDEF MSWINDOWS}
 var
   Hrs, Mins, Secs : Word;
   TodaysSecs : Int64;
@@ -1034,17 +925,11 @@ begin
     Result := Unix0Date + (UnixTime div SecondsInDay) + Time
   else
     Result := 0;
-{$ENDIF}
-{$IFDEF POSIX}
-begin
-  Result := FileDateToDateTime(UnixTime);
-{$ENDIF}
 end;
 
 { -------------------------------------------------------------------------- }
 function AbLocalDateTimeToUnixTime(DateTime : TDateTime) : Int64;
 { convert local Delphi TDateTime to UTC unix date }
-{$IFDEF MSWINDOWS}
 var
   Hrs, Mins, Secs, MSecs : Word;
   Dt, Tm : TDateTime;
@@ -1059,15 +944,9 @@ begin
   DecodeTime(Tm, Hrs, Mins, Secs, MSecs);
   Result := Result + (Hrs * SecondsInHour) + (Mins * SecondsInMinute) + Secs;
   Result := Result + AbOffsetFromUTC;
-{$ENDIF}
-{$IFDEF POSIX}
-begin
-  Result := DateTimeToFileDate(DateTime);
-{$ENDIF}
 end;
 { -------------------------------------------------------------------------- }
 function AbDosFileDateToDateTime(FileDate, FileTime : Word) : TDateTime;
-{$IFDEF MSWINDOWS}
 var
   Temp : Integer;
 begin
@@ -1079,59 +958,11 @@ begin
     on E: EConvertError do
       Result := 0;
   end;
-{$ENDIF MSWINDOWS}
-{$IFDEF POSIX}
-var
-  Yr, Mo, Dy : Word;
-  Hr, Mn, S  : Word;
-begin
-  Yr := FileDate shr 9 + 1980;
-
-  Mo := FileDate shr 5 and 15;
-  if Mo < 1 then Mo := 1;
-  if Mo > 12 then Mo := 12;
-
-  Dy := FileDate and 31;
-  if Dy < 1 then Dy := 1;
-  if Dy > DaysInAMonth(Yr, Mo) then
-    Dy := DaysInAMonth(Yr, Mo);
-
-  Hr := FileTime shr 11;
-  if Hr > 23 then Hr := 23;
-
-  Mn := FileTime shr 5 and 63;
-  if Mn > 59 then Mn := 59;
-
-  S  := FileTime and 31 shl 1;
-  if S > 59 then S := 59;
-
-  try
-    Result := EncodeDate(Yr, Mo, Dy) + EncodeTime(Hr, Mn, S, 0);
-  except
-    on E: EConvertError do
-      Result := 0;
-  end;
-{$ENDIF POSIX}
 end;
 
 function AbDateTimeToDosFileDate(Value : TDateTime) : Integer;
-{$IFDEF MSWINDOWS}
 begin
   Result := DateTimeToFileDate(Value);
-{$ENDIF MSWINDOWS}
-{$IFDEF POSIX}
-var
-  Yr, Mo, Dy : Word;
-  Hr, Mn, S, MS: Word;
-begin
-  DecodeDate(Value, Yr, Mo, Dy);
-  if (Yr < 1980) or (Yr > 2107) then { outside DOS file date year range }
-    Yr := 1980;
-  DecodeTime(Value, Hr, Mn, S, MS);
-
-  LongRec(Result).Lo := (S shr 1) or (Mn shl 5) or (Hr shl 11);
-  LongRec(Result).Hi := Dy or (Mo shl 5) or (Word(Yr - 1980) shl 9);
-{$ENDIF POSIX}
 end;
 
 { -------------------------------------------------------------------------- }
@@ -1146,12 +977,7 @@ end;
 
 function AbSetFileTime(const aFileName: string; aValue: TDateTime): Boolean;
 begin
-  {$IFDEF MSWINDOWS}
   Result := FileSetDate(aFileName, AbDateTimeToDosFileDate(aValue)) = 0;
-  {$ENDIF}
-  {$IFDEF POSIX}
-  Result := FileSetDate(aFileName, AbLocalDateTimeToUnixTime(aValue)) = 0;
-  {$ENDIF}
 end;
 
 { -------------------------------------------------------------------------- }
@@ -1210,19 +1036,10 @@ begin
 end;
 { -------------------------------------------------------------------------- }
 procedure AbSetFileAttr(const aFileName : string; aAttr: Integer);
-{$IFDEF POSIX}
-var
-  pMarshaller: TMarshaller;
-{$ENDIF}
 begin
-{$IFDEF MSWINDOWS}
 {$WARN SYMBOL_PLATFORM OFF}
   FileSetAttr(aFileName, aAttr);
 {$WARN SYMBOL_PLATFORM ON}
-{$ENDIF}
-{$IFDEF POSIX}
-  chmod(pMarshaller.AsAnsi(aFileName).ToPointer, aAttr);
-{$ENDIF}
 end;
 { -------------------------------------------------------------------------- }
 function AbFileGetSize(const aFileName : string) : Int64;
@@ -1237,21 +1054,14 @@ end;
 { -------------------------------------------------------------------------- }
 function AbFileGetAttrEx(const aFileName: string; out aAttr: TAbAttrExRec) : Boolean;
 var
-{$IFDEF MSWINDOWS}
   FileDate: LongRec;
   FindData: TWin32FindData;
   LocalFileTime: TFileTime;
-{$ENDIF}
-{$IFDEF POSIX}
-  StatBuf: _stat;
-  M: TMarshaller;
-{$ENDIF}
 begin
   aAttr.Time := 0;
   aAttr.Size := -1;
   aAttr.Attr := -1;
   aAttr.Mode := 0;
-{$IFDEF MSWINDOWS}
   Result := GetFileAttributesEx(PChar(aFileName), GetFileExInfoStandard, @FindData);
   if Result then begin
     if FileTimeToLocalFileTime(FindData.ftLastWriteTime, LocalFileTime) and
@@ -1262,16 +1072,6 @@ begin
     aAttr.Attr := AbToInt32(FindData.dwFileAttributes);
     aAttr.Mode := AbToUInt32(AbDOS2UnixFileAttributes(AbToInt32(FindData.dwFileAttributes)));
   end;
-{$ENDIF}
-{$IFDEF POSIX}
-  Result := (stat(M.AsAnsi(aFileName).ToPointer, StatBuf) = 0);
-  if Result then begin
-    aAttr.Time := FileDateToDateTime(StatBuf.st_mtime);
-    aAttr.Size := StatBuf.st_size;
-    aAttr.Attr := AbUnix2DosFileAttributes(StatBuf.st_mode);
-    aAttr.Mode := StatBuf.st_mode;
-  end;
-{$ENDIF}
 end;
 
 
@@ -1280,15 +1080,12 @@ const
 
 function AbGetVolumeLabel(Drive : Char) : string;
 {-Get the volume label for the specified drive.}
-{$IFDEF MSWINDOWS}
 var
   Root : string;
   Flags, MaxLength : DWORD;
   NameSize : UInt32;
   VolName : string;
-{$ENDIF}
 begin
-{$IFDEF MSWINDOWS}
   NameSize := 0;
   Root := Drive + ':\';
   SetLength(VolName, MAX_VOL_LABEL);
@@ -1299,9 +1096,6 @@ begin
     nil, MaxLength, Flags, nil, NameSize)
   then
     Result := VolName;
-{$ELSE}
-  Result := ''; //Stop Gap, spanning support needs to be rethought for Unix
-{$ENDIF}
 end;
 
 procedure AbSetSpanVolumeLabel(Drive: Char; VolNo : Integer);

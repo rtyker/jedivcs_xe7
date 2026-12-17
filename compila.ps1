@@ -13,6 +13,8 @@ $bds     = 'C:\Program Files (x86)\Embarcadero\Studio\15.0'
 $projDir = Split-Path -Parent $Dproj
 $dcu     = "$Output\dcu\$(Split-Path -Leaf $projDir)"
 New-Item -ItemType Directory -Force $dcu | Out-Null
+# .dcu antigos sao apagados: com o relogio do disco adiantado o -B deixa de recompila-los
+Remove-Item "$dcu\*.dcu" -Force
 # pastas que os .cfg dos demais subprojetos esperam encontrar
 foreach ($n in 'console', 'server', 'diff', 'dll') { New-Item -ItemType Directory -Force "$PSScriptRoot\compilados\dcu\$n" | Out-Null }
 

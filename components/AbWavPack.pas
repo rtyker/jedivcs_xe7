@@ -35,7 +35,6 @@ unit AbWavPack;
 
 interface
 
-{$IFDEF MSWINDOWS}
 
 uses
   Classes;
@@ -44,11 +43,9 @@ uses
 // aSrc must not allow reads past the compressed data.
 procedure DecompressWavPack(aSrc, aDes: TStream);
 
-{$ENDIF}
 
 implementation
 
-{$IFDEF MSWINDOWS}
 
 uses
   Crtl,
@@ -195,7 +192,6 @@ procedure write_hybrid_profile; external
 
 { Linker derectives ======================================================== }
 
-{$IFDEF MSWINDOWS}
   {$IF DEFINED(CPU386)}
     {$L Win32\WavPack_write_words.obj}
     {$L Win32\WavPack_common_utils.obj}
@@ -239,7 +235,6 @@ procedure write_hybrid_profile; external
     {$L Win64\WavPack_unpack3_open.obj}
     {$L Win64\WavPack_unpack3_seek.obj}
   {$IFEND}
-{$ENDIF}
 
 { wavpack_local.h ========================================================== }
 
@@ -502,7 +497,6 @@ begin
   end;
 end;
 
-{$ENDIF}
 
 end.
 

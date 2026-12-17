@@ -104,9 +104,7 @@ type
 implementation
 
 uses
-  {$IFDEF MSWINDOWS}
   Windows, // Fix warning about unexpanded inline functions
-  {$ENDIF}
   SysUtils, IOUtils,
   AbExcept;
 

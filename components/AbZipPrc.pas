@@ -54,9 +54,7 @@ uses
 implementation
 
 uses
-{$IFDEF MSWINDOWS}
   Windows,
-{$ENDIF}
   SysUtils,
   AbArcTyp,
   AbExcept,
@@ -297,19 +295,15 @@ var
   AttrEx : TAbAttrExRec;
   ShareModeValue: Word;
 begin
-{$IF COMPILERVERSION < 32}
   UncompressedStream := nil;
-{$ENDIF}
 
   ShareModeValue := 0;
   case ShareMode of
     TFileShare.fsNone: ShareModeValue := fmShareExclusive;
     TFileShare.fsRead: ShareModeValue := fmShareDenyWrite;
-{$IFDEF MSWINDOWS}
 {$WARN SYMBOL_PLATFORM OFF}
     TFileShare.fsWrite: ShareModeValue := fmShareDenyRead;
 {$WARN SYMBOL_PLATFORM ON}
-{$ENDIF}
     TFileSHare.fsReadWrite: ShareModeValue := fmShareDenyNone;
   end;
 
@@ -328,11 +322,7 @@ begin
     ChDir( SaveDir );
   end; {SaveDir}
   try {UncompressedStream}
-    {$IFDEF POSIX}
-    Item.ExternalFileAttributes := UInt32(AttrEx.Mode) shl 16 + UInt32(AttrEx.Attr);
-    {$ELSE}
     Item.ExternalFileAttributes := AbToUInt32(AttrEx.Attr);
-    {$ENDIF}
     Item.LastModTimeAsDateTime := AttrEx.Time;
     DoZipFromStream(Sender, Item, OutStream, UncompressedStream);
   finally {UncompressedStream}

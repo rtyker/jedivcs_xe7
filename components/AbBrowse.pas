@@ -536,10 +536,6 @@ begin
     if (Ext = '.TBZ') then
       Result := atBzippedTar;
   end;
-  {$IFNDEF MSWINDOWS}
-  if Result = atCab then
-    Result := atUnknown;
-  {$ENDIF}
   if FileExists(FN) and (AbFileGetSize(FN) > 0) then begin
     { If the file doesn't exist (or is empty) presume to make one, otherwise
       guess or verify the contents }
@@ -561,11 +557,9 @@ begin
           atGzip, atGzippedTar: begin
             Result := VerifyGzip(FS);
           end;
-          {$IFDEF MSWINDOWS}
           atCab : begin
             Result := VerifyCab(FS);
           end;
-          {$ENDIF}
           {$IFNDEF NoBZip2}
           atBzip2, atBzippedTar: begin
             Result := VerifyBzip2(FS);
@@ -593,10 +587,8 @@ begin
   if Result = atUnknown then
     Result := VerifyBzip2(aStream);
   {$ENDIF}
-  {$IFDEF MSWINDOWS}
   if Result = atUnknown then
     Result := VerifyCab(aStream);
-  {$ENDIF}
 end;
 { -------------------------------------------------------------------------- }
 

@@ -38,7 +38,6 @@ unit AbCabTyp;
 
 interface
 
-{$IFDEF MSWINDOWS}
 
 uses
   Windows, Classes, AbFciFdi, AbArcTyp, AbUtils;
@@ -175,11 +174,9 @@ type
 function VerifyCab(const Fn : string) : TAbArchiveType; overload;
 function VerifyCab(Strm : TStream) : TAbArchiveType; overload;
 
-{$ENDIF}
 
 implementation
 
-{$IFDEF MSWINDOWS}
 
 uses
   SysUtils, AnsiStrings, AbCharset, AbConst, AbExcept;
@@ -822,6 +819,5 @@ begin
   {not implemented for cabinet archives}
 end;
 
-{$ENDIF}
 
 end.

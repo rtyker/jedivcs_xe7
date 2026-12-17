@@ -240,10 +240,8 @@ var
   CodeIncr    : integer;
   Decodes     : PAbDfIntegerList;
   Encodes     : PAbDfIntegerList;
-  {$IFDEF CPU386}
   DecodesEnd  : pointer;
   TablePtr    : pointer;
-  {$ENDIF}
 begin
   {count the number of instances of each code length and calculate the
    maximum code length at the same time}
@@ -261,15 +259,10 @@ begin
 
   {now we know the maximum code length we can allocate our decoder
    array}
-  {$IFNDEF CPU386}
-  DecoderLen := 0;
-  {$ENDIF}
   if (FUsage <> huEncoding) then begin
     DecoderLen := PowerOfTwo[FMaxCodeLen];
     GetMem(FDecodes, DecoderLen * sizeof(Integer));
-    {$IFDEF CPU386}
     DecodesEnd := PByte(FDecodes) + (DecoderLen * sizeof(Integer));
-    {$ENDIF}
     {$IFOPT C+}
     FillChar(FDecodes^, DecoderLen * sizeof(Integer), $FF);
     FMask := not (DecoderLen - 1);
@@ -287,9 +280,7 @@ begin
   {for speed and convenience}
   Decodes := FDecodes;
   Encodes := FEncodes;
-{$IFDEF CPU386}
   TablePtr := @ByteRevTable;
-{$ENDIF}
 
   {for each symbol...}
   for Symbol := 0 to pred(aCount) do begin
@@ -308,7 +299,6 @@ begin
     else begin
       {calculate *reversed* code}
       Code := NextCode[CodeLen];
-      {$IFDEF CPU386}
       asm
         push esi
         mov eax, Code
@@ -325,12 +315,6 @@ begin
         shr eax, cl
         mov Code, eax
       end;
-      {$ELSE}
-      CodeData:= Code;
-      LongRec(Code).Bytes[1]:= ByteRevTable[LongRec(CodeData).Bytes[0]];
-      LongRec(Code).Bytes[0]:= ByteRevTable[LongRec(CodeData).Bytes[1]];
-      Code:= Code shr (16-CodeLen);
-      {$ENDIF}
 
       {set the code data (bit count, extra bits required, symbol),
        everywhere the reversed code would appear in the decoder array;
@@ -368,7 +352,6 @@ begin
       code in the loop is the big time sink in this routine so it was
       best to replace it.}
       if (FUsage <> huEncoding) then begin
-        {$IFDEF CPU386}
         CodeIncr := PowerOfTwo[CodeLen] * sizeof(Integer);
         asm
           push edi                { save edi}
@@ -387,13 +370,6 @@ begin
           jl @@1                  { ..go back for the next one}
           pop edi                 { retrieve edi}
         end;
-        {$ELSE}
-        CodeIncr := PowerOfTwo[CodeLen];
-        while Code < DecoderLen do begin
-          Decodes^[Code] := CodeData;
-          inc(Code, CodeIncr);
-        end;
-        {$ENDIF}
       end;
 
       {we've used this code up for this symbol, so increment for the

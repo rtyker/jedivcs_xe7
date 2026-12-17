@@ -1,8 +1,5 @@
 Unit CBroker;
 
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 Interface
 

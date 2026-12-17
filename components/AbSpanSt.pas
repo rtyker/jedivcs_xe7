@@ -139,9 +139,7 @@ type
 implementation
 
 uses
-{$IFDEF MSWINDOWS}
   Windows,
-{$ENDIF}
   Math, RTLConsts, SysUtils, AbUtils, AbExcept;
 
 

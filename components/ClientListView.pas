@@ -248,23 +248,25 @@ begin
   Str2 := ColumnText(Item2);
 
   if Assigned(FOnSortItems) then
-    FOnSortItems(Self, Item1, Item2, FSortColNum, SortAs, Result)
+  begin
+    FOnSortItems(Self, Item1, Item2, FSortColNum, SortAs, Result);
+    case SortAs of
+      saString:
+        Result := AnsiCompareStr(Str1, Str2);
+      saNumeric:
+        Result := CompareValue(StrToFloatDef(Str1, 0), StrToFloatDef(Str2, 0));
+      saDateTime:
+        Result := CompareDateTime(StrToDateTimeDef(Str1, 0), StrToDateTimeDef(Str2, 0));
+    end;
+  end
   // No event: detect the kind from the texts, as TdfsEnhListView did (assSmart).
+  // The values parsed for the detection are the ones compared.
   else if TryStrToDateTime(Str1, Date1) and TryStrToDateTime(Str2, Date2) then
-    SortAs := saDateTime
+    Result := CompareDateTime(Date1, Date2)
   else if TryStrToFloat(Str1, Num1) and TryStrToFloat(Str2, Num2) then
-    SortAs := saNumeric
+    Result := CompareValue(Num1, Num2)
   else
-    SortAs := saString;
-
-  case SortAs of
-    saString:
-      Result := AnsiCompareStr(Str1, Str2);
-    saNumeric:
-      Result := CompareValue(StrToFloatDef(Str1, 0), StrToFloatDef(Str2, 0));
-    saDateTime:
-      Result := CompareDateTime(StrToDateTimeDef(Str1, 0), StrToDateTimeDef(Str2, 0));
-  end;
+    Result := AnsiCompareStr(Str1, Str2);
 
   if not FSortAscending then
     Result := -Result;

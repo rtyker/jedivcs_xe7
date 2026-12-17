@@ -599,9 +599,7 @@ function ZipCompressionMethodToString(aMethod: TAbZipCompressionMethod): string;
 implementation
 
 uses
-  {$IFDEF MSWINDOWS}
   Windows,
-  {$ENDIF}
   Math,
   Character,
   IOUtils,
@@ -1420,18 +1418,10 @@ end;
 { -------------------------------------------------------------------------- }
 function TAbZipItem.GetNativeFileAttributes : Integer;
 begin
-{$IFDEF MSWINDOWS}
   if (HostOS = hosUnix) or (ExternalFileAttributes > $1FFFF) then
     Result := AbUnix2DosFileAttributes(AbToInt32(ExternalFileAttributes shr 16))
   else
     Result := Byte(ExternalFileAttributes);
-{$ENDIF}
-{$IFDEF POSIX}
-  if HostOS in [hosDOS, hosNTFS, hosWinNT] then
-    Result := AbDOS2UnixFileAttributes(ExternalFileAttributes)
-  else
-    Result := ExternalFileAttributes shr 16;
-{$ENDIF}
 end;
 { -------------------------------------------------------------------------- }
 function TAbZipItem.GetRawFileName : string;
@@ -1486,14 +1476,12 @@ begin
     SetString(UnicodeName, XceedField.UnicodeName, XceedField.Length);
     FFileName := string(UnicodeName);
   end
-  {$IFDEF MSWINDOWS}
   else if (GetACP <> GetOEMCP) and ((HostOS = hosDOS) or AbIsOEM(TEncoding.ANSI.GetBytes(FItemInfo.FileName))) then begin
     SetLength(FFileName, Length(FItemInfo.FileName));
     pBuffer := TEncoding.ANSI.GetBytes(FItemInfo.FileName);
     if pBuffer <> nil then
       OemToCharBuff(PAnsiChar(@(pBuffer[0])), PChar(FFileName), AbToUInt32(Length(FFileName)));
   end
-  {$ENDIF}
   else
     FFileName := FItemInfo.FileName;
 
@@ -1624,13 +1612,10 @@ var
   InfoZipField : PInfoZipUnicodePathRec;
   UseExtraField: Boolean;
   pBytes: TBytes;
-  {$IFDEF MSWINDOWS}
   AnsiName: AnsiString;
-  {$ENDIF}
 begin
   inherited SetFileName(Value);
 
-  {$IFDEF MSWINDOWS}
   FItemInfo.IsUTF8 := False;
   HostOS := hosDOS;
   if AbTryEncode(Value, CP_OEMCP, False, AnsiName) then
@@ -1643,10 +1628,6 @@ begin
     HostOS := hosWinNT
   else
     FItemInfo.IsUTF8 := True;
-  {$ENDIF}
-  {$IFDEF POSIX}
-  FItemInfo.IsUTF8 := AbSysCharSetIsUTF8;
-  {$ENDIF}
   FItemInfo.FileName := Value;
 
   UseExtraField := False;
@@ -1859,12 +1840,8 @@ end;
 { -------------------------------------------------------------------------- }
 procedure TAbZipArchive.DoRequestDisk(const AMessage: string; var Abort : Boolean);
 begin
-{$IFDEF MSWINDOWS}
   Abort := Windows.MessageBox( 0, PChar(AMessage), PChar(AbDiskRequestS),
     MB_TASKMODAL or MB_OKCANCEL ) = IDCANCEL;
-{$ELSE}
-  Abort := True;
-{$ENDIF}
 end;
 { -------------------------------------------------------------------------- }
 procedure TAbZipArchive.DoRequestLastDisk( var Abort : Boolean );
@@ -1923,7 +1900,6 @@ var
   lValue : string;
 begin
   lValue := Value;
-  {$IFDEF MSWINDOWS}
   if DOSMode then begin
     {Add the base directory to the filename before converting }
     {the file spec to the short filespec format. }
@@ -1935,7 +1911,6 @@ begin
     end;
     lValue := AbGetShortFileSpec( lValue );
   end;
-  {$ENDIF MSWINDOWS}
 
   {Zip files Always strip the drive path}
   StoreOptions := StoreOptions + [soStripDrive];

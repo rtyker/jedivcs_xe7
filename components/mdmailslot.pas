@@ -1,8 +1,5 @@
 unit mdMailSlot;
 
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 interface
 
@@ -11,9 +8,6 @@ uses
 
 Const
 // Missing constant!
-{$IFDEF VER90}
-  MAILSLOT_WAIT_FOREVER = -1; // exist as -1 in Delphi 3.0
-{$ENDIF}
 
   // Error strings
   sCantOpen             = 'Cannot open mailslot';
@@ -578,14 +572,7 @@ end;
 
 Function SendToWinpopup(Server, Reciever, Sender, Msg : String) : Boolean;
 Begin
-  {$IFDEF UNICODE}
   {$Message Warn 'Fix me'}
-  {$ELSE}
-  CharToOEM(PChar(Server),  PChar(Server));
-  CharToOEM(PChar(Sender),  PChar(Sender));
-  CharToOEM(PChar(Reciever),PChar(Reciever));
-  CharToOEM(PChar(Msg),     PChar(Msg));
-  {$ENDIF}
   Result := SendToMailSlot(Server, wpSlot, Sender+#0+Reciever+#0+Msg);
 end;
 
@@ -1103,29 +1090,17 @@ Begin
     If NewMsg Then  // Ver 1.8 - Thanks to Alek Shamrai
     Begin
       P := PChar(Data);
-      {$IFDEF UNICODE}
       {$Message Warn 'Fix me'}
-      {$ELSE}
-      OemToChar(P,P);
-      {$ENDIF}
       ASender := StrPas(P);
       While NOT (P[0] = #0) do
         Inc(P);
       Inc(P);
-      {$IFDEF UNICODE}
       {$Message Warn 'Fix me'}
-      {$ELSE}
-      OemToChar(P,P);
-      {$ENDIF}
       AReciever := StrPas(P);
       While NOT (P[0] = #0) do
         Inc(P);
       Inc(P);
-      {$IFDEF UNICODE}
       {$Message Warn 'Fix me'}
-      {$ELSE}
-      OemToChar(P,P);
-      {$ENDIF}
       AMessage := StrPas(P);
 
       FMessage(Self, AReciever, ASender, AMessage);

@@ -15,10 +15,6 @@ function HtmlHelp(hwndCaller: HWND; pszFile: PChar; uCommand: UINT;
 
 implementation
 
-{$IFDEF UNICODE}
 function HtmlHelp; external 'hhctrl.ocx' name 'HtmlHelpW';
-{$ELSE}
-function HtmlHelp; external 'hhctrl.ocx' name 'HtmlHelpA';
-{$ENDIF}
 
 end.

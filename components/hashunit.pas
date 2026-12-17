@@ -12,9 +12,6 @@ unit HashUnit;
 
 interface
 
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils;

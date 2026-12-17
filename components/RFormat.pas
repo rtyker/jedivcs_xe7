@@ -2,9 +2,6 @@ unit RFormat;
 
 interface
 
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 {$B-}              { Enable partial boolean evaluation   }
 {$T-}              { Untyped pointers                    }
@@ -1889,20 +1886,9 @@ begin
                 if Src = nil then
                     SrcSize := 0
                 else begin
-{$IFDEF BCB}
-                    // BCB bug: when passing an empty AnsiString, data pointer
-                    // is not null but point to a zero length AnsiString constant
-                    // This bug will make impossible to use a AnsiString with a nul
-                    // byte as first character...
-                    if Src^ = #0 then
-                        SrcSize := 0
-                    else
-                        SrcSize := PInteger(PAnsiChar(V.VAnsiString) - SizeOf(Integer))^;
-{$ELSE}
                     // Not very legal code, there should be a better way to
                     // retrieve the AnsiString length !
                     SrcSize := PInteger(PAnsiChar(V.VAnsiString) - SizeOf(Integer))^;
-{$ENDIF}
                 end;
             end;
         vtPChar:
@@ -1922,20 +1908,6 @@ begin
                 Buf := IntToStr(V.VInteger);
                 Src := PAnsiChar(Buf);
             end;
-{$IFDEF VER140} { Delphi 6 }
-        vtInt64:
-            begin
-                Buf := IntToStr(V.VInt64^);       // 30/03/02
-                Src := PAnsiChar(Buf);
-            end;
-{$ENDIF}
-{$IFDEF VER150} { Delphi 7 }
-        vtInt64:
-            begin
-                Buf := IntToStr(V.VInt64^);       // 06/05/03
-                Src := PAnsiChar(Buf);
-            end;
-{$ENDIF}
         vtExtended:
             begin
                 Buf := FloatToStrEx(V.VExtended^); // 29/01/99
@@ -1946,7 +1918,6 @@ begin
                 Buf := V.VChar;
                 Src := PAnsiChar(Buf);
             end;
-{$IFDEF UNICODE}
         vtInt64:
             begin
                 Buf := AnsiString(IntToStr(V.VInt64^));
@@ -1972,7 +1943,6 @@ begin
                 Buf := AnsiString(V.VWideChar);
                 Src := PAnsiChar(Buf);
             end;
-{$ENDIF}
         vtObject:
             begin
 // USc 25/08/2003 exclude TField in Personal Edition
@@ -1980,15 +1950,7 @@ begin
                 if V.VObject is TField then begin
                     aField := TField(V.VObject);
                     if V.VObject is TBlobField then begin
-{$IFDEF VER90} // 26/11/98 added ftBlob and ftMemo
-                        SrcSize := TBlobField(aField).Size;
-{$ELSE}
-{$IFDEF VER93}
-                        SrcSize := TBlobField(aField).Size;
-{$ELSE}
                         SrcSize := TBlobField(aField).BlobSize;
-{$ENDIF}
-{$ENDIF}
                         Src     := PAnsiChar(TBlobField(aField).Value);
                     end
                     else if aField.DataType in [ftDate, ftTime, ftDateTime] then

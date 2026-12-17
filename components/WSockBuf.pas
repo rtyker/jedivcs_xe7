@@ -1,8 +1,5 @@
 unit WSockBuf;
 
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 {$B-}           { Enable partial boolean evaluation   }
 {$T-}           { Untyped pointers                    }
@@ -11,13 +8,9 @@ unit WSockBuf;
     {$WARN SYMBOL_PLATFORM   OFF}
     {$WARN SYMBOL_LIBRARY    OFF}
     {$WARN SYMBOL_DEPRECATED OFF}
-{$IFNDEF VER80}   { Not for Delphi 1                    }
+   { Not for Delphi 1                    }
     {$H+}         { Use long strings                    }
     {$J+}         { Allow typed constant to be modified }
-{$ENDIF}
-{$IFDEF BCB3_UP}
-    {$ObjExportAll On}
-{$ENDIF}
 
 interface
 

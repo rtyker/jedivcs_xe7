@@ -36,7 +36,6 @@ unit AbCrtl;
 
 interface
 
-{$IFDEF MSWINDOWS}
 
 uses
   Winapi.Windows;
@@ -99,11 +98,9 @@ procedure __C_specific_handler; cdecl;
 {$ELSE}
 procedure __C_specific_handler; cdecl; external 'msvcrt.dll';
 {$ENDIF}
-{$ENDIF}
 
 implementation
 
-{$IFDEF MSWINDOWS}
 
 uses
   System.Win.Crtl, AbUtils;
@@ -236,6 +233,5 @@ end;
 
 {$ENDIF}
 
-{$ENDIF}
 
 end.

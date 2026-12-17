@@ -1,9 +1,6 @@
 unit JVCSDialogs;
 
 // Added by F. Libaud
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 {$I jedi.inc}
 {$I compopt.inc}
@@ -11,7 +8,7 @@ unit JVCSDialogs;
 interface
 
 uses
-  {$IFDEF LCL}interfacebase,{$ENDIF} Winapi.Windows, Vcl.Dialogs, JvDSADialogs, ConfigStorage, Vcl.Forms;
+   Winapi.Windows, Vcl.Dialogs, JvDSADialogs, ConfigStorage, Vcl.Forms;
 
 resourcestring
   SDontShow = '&Don''t show this message again';
@@ -279,39 +276,39 @@ end;
 procedure InfoMessageBox(const AMessage: string);
 begin
   // Modified by F. Libaud for LCL/FPC implementation
-  MessageBox({$ifdef LCL}WidgetSet.AppHandle{$else}Application.Handle{$endif}, PChar(AMessage), cMsgBoxCaption, MB_OK or MB_ICONINFORMATION);
+  MessageBox(Application.Handle, PChar(AMessage), cMsgBoxCaption, MB_OK or MB_ICONINFORMATION);
 end;
 
 procedure ErrorMessageBox(const AMessage: string);
 begin
   // Modified by F. Libaud for LCL/FPC implementation
-  MessageBox({$ifdef LCL}WidgetSet.AppHandle{$else}Application.Handle{$endif}, PChar(AMessage), cMsgBoxCaption, MB_OK or MB_ICONSTOP);
+  MessageBox(Application.Handle, PChar(AMessage), cMsgBoxCaption, MB_OK or MB_ICONSTOP);
 end;
 
 procedure WarnMessageBox(const AMessage: string);
 begin
   // Modified by F. Libaud for LCL/FPC implementation
-  MessageBox({$ifdef LCL}WidgetSet.AppHandle{$else}Application.Handle{$endif}, PChar(AMessage), cMsgBoxCaption, MB_OK or MB_ICONWARNING);
+  MessageBox(Application.Handle, PChar(AMessage), cMsgBoxCaption, MB_OK or MB_ICONWARNING);
 end;
 
 function NoYesMessageBox(const AMessage: string): Boolean;
 begin
   // Modified by F. Libaud for LCL/FPC implementation
-  Result := MessageBox({$ifdef LCL}WidgetSet.AppHandle{$else}Application.Handle{$endif}, PChar(AMessage), cMsgBoxCaption,
+  Result := MessageBox(Application.Handle, PChar(AMessage), cMsgBoxCaption,
     MB_YESNO or MB_DEFBUTTON2 or MB_ICONQUESTION) = IDYES;
 end;
 
 function NoYesWarnMessageBox(const AMessage: string): Boolean;
 begin
   // Modified by F. Libaud for LCL/FPC implementation
-  Result := MessageBox({$ifdef LCL}WidgetSet.AppHandle{$else}Application.Handle{$endif}, PChar(AMessage), cMsgBoxCaption,
+  Result := MessageBox(Application.Handle, PChar(AMessage), cMsgBoxCaption,
     MB_YESNO or MB_DEFBUTTON2 or MB_ICONWARNING) = IDYES;
 end;
 
 function YesNoMessageBox(const AMessage: string): Boolean;
 begin
   // Modified by F. Libaud for LCL/FPC implementation
-  Result := MessageBox({$ifdef LCL}WidgetSet.AppHandle{$else}Application.Handle{$endif}, PChar(AMessage), cMsgBoxCaption,
+  Result := MessageBox(Application.Handle, PChar(AMessage), cMsgBoxCaption,
     MB_YESNO or MB_ICONQUESTION) = IDYES;
 end;
 

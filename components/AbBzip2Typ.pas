@@ -120,9 +120,7 @@ implementation
 {$IFNDEF NoBZip2}
 
 uses
-{$IFDEF MSWINDOWS}
   Windows, // Fix inline warnings
-{$ENDIF}
   StrUtils, SysUtils, Character,
   AbBzip2, AbExcept, AbVMStrm, AbBitBkt, AbBytes;
 

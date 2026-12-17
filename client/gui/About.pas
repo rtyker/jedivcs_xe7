@@ -1,9 +1,6 @@
 unit About;
 
 // Added by F. Libaud
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 {$I compopt.inc}
 

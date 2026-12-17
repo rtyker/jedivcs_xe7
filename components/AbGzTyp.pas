@@ -287,9 +287,7 @@ function GZOsToStr(OS: Byte) : string;
 implementation
 
 uses
-  {$IFDEF MSWINDOWS}
   Windows,
-  {$ENDIF}
   IOUtils, AbBitBkt, AbCharset, AbDfBase, AbDfDec, AbDfEnc, AbExcept, AbResString,
   AbBytes;
 
@@ -637,9 +635,8 @@ begin
   FExtraField := TAbGzipExtraField.Create(@FGzHeader);
 
   { source OS ID }
-{$IFDEF MSWINDOWS } {assume FAT system }
+ {assume FAT system }
   FGzHeader.OS := AB_GZ_OS_ID_FAT;
-{$ENDIF MSWINDOWS }
 end;
 
 destructor TAbGzipItem.Destroy;

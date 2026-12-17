@@ -626,9 +626,6 @@ About multithreading and event-driven:
 unit WSocket;
 
 { Modified by F. Libaud }
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 {$B-}              { Enable partial boolean evaluation   }
 {$T-}              { Untyped pointers                    }
@@ -641,15 +638,8 @@ unit WSocket;
     {$H+}            { Use long strings                    }
     {$J+}            { Allow typed constant to be modified }
 {$ENDIF}
-{$IFDEF BCB3_UP}
-    {$ObjExportAll On}
-{$ENDIF}
 
 { If NO_ADV_MT is defined, then there is less multithread code compiled.    }
-{$IFDEF DELPHI1}
-    {$DEFINE NO_ADV_MT}
-    {$DEFINE NO_DEBUG_LOG} { Not for Delphi 1 }
-{$ENDIF}
 
 interface
 
@@ -696,18 +686,13 @@ const
   WM_TRIGGER_EXCEPTION      = WM_USER + 6;
   WM_TRIGGER_DATA_AVAILABLE = WM_USER + 20;
   WSA_WSOCKET_TIMEOUT       = 12001;
-{$IFNDEF BCB}
   { Manifest constants for Shutdown }
   SD_RECEIVE                = 0;
   SD_SEND                   = 1;  { Use this one for graceful close }
   SD_BOTH                   = 2;
-{$ENDIF}
-{$IFDEF MSWINDOWS}                 // Modified by F. Libaud
+                 // Modified by F. Libaud
   winsocket  = 'wsock32.dll';      { 32 bits TCP/IP system DLL }
   winsocket2 = 'ws2_32.dll';       { 32 bits TCP/IP system DLL version 2}
-{$ELSE}
-  winsocket = 'winsock.dll';      { 16 bits TCP/IP system DLL }
-{$ENDIF}
 
 type
 
@@ -742,14 +727,10 @@ type
   TWSocketOption        = (wsoNoReceiveLoop, wsoTcpNoDelay, wsoSIO_RCVALL);
   TWSocketOptions       = set of TWSocketOption;
   // Modified by F. Libaud
-  {$ifdef FPC}
-  TSocket = qword;
-  {$else}
  {$IFDEF DELPHI4_UP}
   { TSocket type definition has been removed starting from Delphi 4 }
   TSocket = u_int;
 {$ENDIF}
-  {$endif}
 
   TTcpKeepAlive = packed record
     OnOff             : u_long;
@@ -767,9 +748,6 @@ type
     FDnsLookupBuffer    : array [0..MAXGETHOSTSTRUCT] of AnsiChar;
     FDnsLookupCheckMsg  : Boolean;
     FDnsLookupTempMsg   : TMessage;
-  {$IFDEF DELPHI1}
-    FTrumpetCompability : Boolean;
-  {$ENDIF}
   protected
     FHSocket            : TSocket;
     FASocket            : TSocket;               { Accepted socket }
@@ -1070,10 +1048,6 @@ type
                                                     write FKeepAliveTime;
     property KeepAliveInterval : Integer            read  FKeepAliveInterval
                                                     write FKeepAliveInterval;
-{$IFDEF DELPHI1}
-    property TrumpetCompability : Boolean           read  FTrumpetCompability
-                                                    write FTrumpetCompability;
-{$ENDIF}
     property OnDebugDisplay : TDebugDisplay         read  FOnDebugDisplay
                                                     write FOnDebugDisplay;
   end;
@@ -1248,9 +1222,6 @@ type
     property BufSize;
     property Text;
     property AllSent;
-  {$IFDEF DELPHI1}
-    property TrumpetCompability;
-  {$ENDIF}
     property OnDebugDisplay;
   published
 {$IFNDEF NO_DEBUG_LOG}
@@ -1365,72 +1336,6 @@ procedure WSocketUnregisterClass;
 {$ENDIF}
 
 type
-{$IFDEF DELPHI1}
-    DWORD = LongInt;
-    TWSAStartup            = function (wVersionRequired: word;
-                                       var WSData: TWSAData): Integer;
-    TWSACleanup            = function : Integer;
-    TWSASetLastError       = procedure (iError: Integer);
-    TWSAGetLastError       = function : Integer;
-    TWSACancelAsyncRequest = function (hAsyncTaskHandle: THandle): Integer;
-    TWSAAsyncGetHostByName = function (HWindow: HWND;
-                                       wMsg: u_int;
-                                       name, buf: PAnsiChar;
-                                       buflen: Integer): THandle;
-    TWSAAsyncGetHostByAddr = function (HWindow: HWND;
-                                       wMsg: u_int; addr: PAnsiChar;
-                                       len, Struct: Integer;
-                                       buf: PAnsiChar;
-                                       buflen: Integer): THandle;
-    TWSAAsyncSelect        = function (s: TSocket;
-                                      HWindow: HWND;
-                                      wMsg: u_int;
-                                      lEvent: Longint): Integer;
-    TGetServByName         = function (name, proto: PAnsiChar): PServEnt;
-    TGetProtoByName        = function (name: PAnsiChar): PProtoEnt;
-    TGetHostByName         = function (name: PAnsiChar): PHostEnt;
-    TGetHostByAddr         = function (addr: Pointer; len, Struct: Integer): PHostEnt;
-    TGetHostName           = function (name: PAnsiChar; len: Integer): Integer;
-    TOpenSocket            = function (af, Struct, protocol: Integer): TSocket;
-    TShutdown              = function (s: TSocket; how: Integer): Integer;
-    TSetSockOpt            = function (s: TSocket; level, optname: Integer;
-                                       optval: PAnsiChar;
-                                       optlen: Integer): Integer; 
-    TGetSockOpt            = function (s: TSocket; level, optname: Integer; optval: PAnsiChar; var optlen: Integer): Integer; 
-    TSendTo                = function (s: TSocket; var Buf;
-                                       len, flags: Integer;
-                                       var addrto: TSockAddr;
-                                       tolen: Integer): Integer; 
-    TSend                  = function (s: TSocket; var Buf;
-                                       len, flags: Integer): Integer;
-    TRecv                  = function (s: TSocket;
-                                       var Buf;
-                                       len, flags: Integer): Integer; 
-    TRecvFrom              = function (s: TSocket;
-                                       var Buf; len, flags: Integer;
-                                       var from: TSockAddr;
-                                       var fromlen: Integer): Integer;
-    Tntohs                 = function (netshort: u_short): u_short;
-    Tntohl                 = function (netlong: u_long): u_long;
-    TListen                = function (s: TSocket; backlog: Integer): Integer;
-    TIoctlSocket           = function (s: TSocket; cmd: DWORD;
-                                       var arg: u_long): Integer;
-    TInet_ntoa             = function (inaddr: TInAddr): PAnsiChar;
-    TInet_addr             = function (cp: PAnsiChar): u_long;
-    Thtons                 = function (hostshort: u_short): u_short;
-    Thtonl                 = function (hostlong: u_long): u_long;
-    TGetSockName           = function (s: TSocket; var name: TSockAddr;
-                                       var namelen: Integer): Integer;
-    TGetPeerName           = function (s: TSocket; var name: TSockAddr;
-                                       var namelen: Integer): Integer;
-    TConnect               = function (s: TSocket; var name: TSockAddr;
-                                       namelen: Integer): Integer;
-    TCloseSocket           = function (s: TSocket): Integer;
-    TBind                  = function (s: TSocket; var addr: TSockAddr;
-                                       namelen: Integer): Integer;
-    TAccept                = function (s: TSocket; var addr: TSockAddr;
-                                       var addrlen: Integer): TSocket;
-{$ELSE}
     TWSAStartup            = function (wVersionRequired: word;
                                        var WSData: TWSAData): Integer; stdcall;
     TWSACleanup            = function : Integer; stdcall;
@@ -1504,14 +1409,8 @@ type
     TCloseSocket           = function (s: TSocket): Integer; stdcall;
     TBind                  = function (s: TSocket; var addr: TSockAddr;
                                        namelen: Integer): Integer; stdcall;
-{$IFDEF VER90} { Delphi 2 has a special definition}
-    TAccept                = function (s: TSocket; var addr: TSockAddr;
-                                       var addrlen: Integer): TSocket; stdcall;
-{$ELSE}
     TAccept                = function (s: TSocket; addr: PSockAddr;
                                        addrlen: PInteger): TSocket; stdcall;
-{$ENDIF}
-{$ENDIF}
 
 var
    FWSAStartup            : TWSAStartup;
@@ -1616,15 +1515,7 @@ function WSocket_connect(s: TSocket; var name: TSockAddr;
                          namelen: Integer): Integer;
 function WSocket_closesocket(s: TSocket): Integer;
 function WSocket_bind(s: TSocket; var addr: TSockAddr; namelen: Integer): Integer;
-{$IFDEF DELPHI1}
-function WSocket_accept(s: TSocket; var addr: TSockAddr; var addrlen: Integer): TSocket;
-{$ELSE}
-{$IFDEF VER90}
-function WSocket_accept(s: TSocket; var addr: TSockAddr; var addrlen: Integer): TSocket;
-{$ELSE}
 function WSocket_accept(s: TSocket; addr: PSockAddr; addrlen: PInteger): TSocket;
-{$ENDIF}
-{$ENDIF}
 {$IFDEF COMPILER2_UP}
 function XSocketAllocateHWnd(Obj : TObject): HWND;
 function XSocketDeallocateHWnd(Wnd: HWND): boolean;
@@ -1669,18 +1560,6 @@ const
     SIO_INDEX_ADD_MCAST  = IOC_IN or IOC_VENDOR or 10;
     SIO_INDEX_DEL_MCAST  = IOC_IN or IOC_VENDOR or 11;
 
-{$IFDEF DELPHI1}
-{ Delphi 1 doesn't like missing register procedure in a unit }
-procedure Register;
-{$ENDIF}
-{$IFDEF VER90}
-{ Delphi 2 doesn't like missing register procedure in a unit }
-procedure Register;
-{$ENDIF}
-{$IFDEF VER93}
-{ BCB 1 doesn't like missing register procedure in a unit }
-procedure Register;
-{$ENDIF}
 
 {$IFNDEF NO_DEBUG_LOG}
 var
@@ -1711,21 +1590,9 @@ const
     socksRejectedOrFailed     = 20016;
     socksHostResolutionFailed = 20017;
 
-{$IFDEF DELPHI1}
-    IP_DEFAULT_MULTICAST_TTL  = 1;
-    IP_MULTICAST_IF           = 2;
-    IP_MULTICAST_TTL          = 3;
-    IP_MULTICAST_LOOP         = 4;
-    IP_ADD_MEMBERSHIP         = 5;
-    IP_DROP_MEMBERSHIP        = 6;
-type
-    in_addr = TInAddr;
-{$ENDIF}
-{$IFNDEF DELPHI1}
 {$IFNDEF COMPILER4_UP}
 type
     in_addr = TInAddr;
-{$ENDIF}
 {$ENDIF}
 
 var
@@ -1739,43 +1606,15 @@ var
 
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
-{$IFDEF DELPHI1}
-{ Delphi 1 miss the SetLength procedure. So we rewrite it. }
-procedure SetLength(var S: AnsiString; NewLength: Integer);
-begin
-    S[0] := AnsiChar(NewLength);
-end;
-{$ENDIF}
 
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
-{$IFDEF DELPHI1}
-{ Delphi 1 doesn't like missing register procedure in a unit so we provide  }
-{ an empty procedure                                                        }
-procedure Register;
-begin
-end;
-{$ENDIF}
 
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
-{$IFDEF VER90}
-{ Delphi 2 doesn't like missing register procedure in a unit so we provide  }
-{ an empty procedure                                                        }
-procedure Register;
-begin
-end;
-{$ENDIF}
 
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
-{$IFDEF VER93}
-{ BCB 1 doesn't like missing register procedure in a unit so we provide     }
-{ an empty procedure                                                        }
-procedure Register;
-begin
-end;
-{$ENDIF}
 
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
@@ -1851,40 +1690,6 @@ end;
 
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
-{$IFDEF DELPHI1}
-function TrimRight(Str : AnsiString) : AnsiString;
-var
-    I : Integer;
-begin
-    I := Length(Str);
-    while (I > 0) and (Str[I] in [' ', #9]) do
-        I := I - 1;
-    Result := Copy(Str, 1, I);
-end;
-
-
-{* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
-function TrimLeft(Str : AnsiString) : AnsiString;
-var
-    I : Integer;
-begin
-    if Str[1] <> ' ' then
-        Result := Str
-    else begin
-        I := 1;
-        while (I <= Length(Str)) and (Str[I] = ' ') do
-            I := I + 1;
-        Result := Copy(Str, I, Length(Str) - I + 1);
-    end;
-end;
-
-
-{* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
-function Trim(Str : AnsiString) : AnsiString;
-begin
-    Result := TrimLeft(TrimRight(Str));
-end;
-{$ENDIF}
 
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
@@ -2277,18 +2082,9 @@ end;
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
 function WSocket_Synchronized_accept(
     s: TSocket;
-{$IFDEF DELPHI1} { Delphi 1 }
-    var addr: TSockAddr;
-    var addrlen: Integer): TSocket;
-{$ELSE}
-{$IFDEF VER90} { Delphi 2 }
-    var addr: TSockAddr;
-    var addrlen: Integer): TSocket;
-{$ELSE}{ Delphi 3/4/5, Bcb 1/3/4 }
+{ Delphi 3/4/5, Bcb 1/3/4 }
     addr: PSockAddr;
     addrlen: PInteger): TSocket;
-{$ENDIF}
-{$ENDIF}
 begin
     if @FAccept = nil then
         @FAccept := WSocketGetProc('accept');
@@ -2441,49 +2237,6 @@ end;
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
 function WSocketGetProc(const ProcName : AnsiString) : Pointer;
-{$IFDEF DELPHI1}
-var
-    Error     : THandle;
-    Buf       : AnsiString;
-    LastError : LongInt;
-begin
-    if FDllHandle = 0 then begin
-       { Delphi 1 strings are not nul terminated }
-        Buf := winsocket + #0;
-        FDllHandle := LoadLibrary(@Buf[1]);
-        if FDllHandle < HINSTANCE_ERROR then begin
-            Error      := FDllHandle;
-            FDllHandle := 0;
-        {    raise ESocketException.Create('Unable to load ' + winsocket +
-                                          ' Error #' + IntToStr(Error));  }
-            raise ESocketException.Create('Unable to load ' + winsocket +
-                                     ' - ' + GetWindowsErr (Error)); { V5.26 }
-        end;
-{$IFDEF DELPHI1}
-        { Delphi 1 support only Winsock 1.01 }
-        LastError := WSocket_WSAStartup($101, GInitData);
-{$ELSE}
-        LastError := WSocket_WSAStartup(MAKEWORD(GReqVerLow, GReqVerHigh) { $202 $101}, GInitData);
-{$ENDIF}
-        if LastError <> 0 then begin
-          {  raise ESocketException.CreateFmt('%s: WSAStartup error #%d',
-                                             [winsocket, LastError]);  }
-            raise ESocketException.Create('Winsock startup error ' + winsocket +
-                                  ' - ' + GetWindowsErr (LastError)); { V5.26 }
-        end;
-    end;
-    if Length(ProcName) = 0 then
-        Result := nil
-    else begin
-        { Delphi 1 strings are not nul terminated }
-        Buf := ProcName + #0;
-        Result := GetProcAddress(FDllHandle, @Buf[1]);
-        if Result = nil then
-            raise ESocketException.Create('Procedure ' + ProcName +
-               ' not found in ' + winsocket + ' - ' + GetWindowsErr (GetLastError)); { V5.26 }
-    end;
-end;
-{$ELSE}
 var
     LastError : LongInt;
 begin
@@ -2520,7 +2273,6 @@ begin
         LeaveCriticalSection(GWSockCritSect);
     end;
 end;
-{$ENDIF}
 
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
@@ -3178,18 +2930,9 @@ end;
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
 function WSocket_accept(
     s: TSocket;
-{$IFDEF DELPHI1} { Delphi 1 }
-    var addr: TSockAddr;
-    var addrlen: Integer): TSocket;
-{$ELSE}
-{$IFDEF VER90} { Delphi 2 }
-    var addr: TSockAddr;
-    var addrlen: Integer): TSocket;
-{$ELSE}{ Delphi 3/4/5, Bcb 1/3/4 }
+{ Delphi 3/4/5, Bcb 1/3/4 }
     addr: PSockAddr;
     addrlen: PInteger): TSocket;
-{$ENDIF}
-{$ENDIF}
 begin
 {$IFNDEF NO_ADV_MT}
     SafeIncrementCount;
@@ -3559,15 +3302,10 @@ end;
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
 procedure TCustomWSocket.AllocateSocketHWnd;
 begin
-{$IFDEF DELPHI1}
-    { Delphi 16 bits has no thread, we can use the VCL                      }
-    FWindowHandle := AllocateHWnd(WndProc);
-{$ELSE}
     { Delphi 32 bits has threads and VCL is not thread safe.                }
     { We need to do our own way to be thread safe.                          }
     FWindowHandle := XSocketAllocateHWnd(Self);
     FThreadId     := GetCurrentThreadId;
-{$ENDIF}
     if FWindowHandle = 0 then
         RaiseException('Cannot create a hidden window for TWSocket');
 end;
@@ -3576,9 +3314,6 @@ end;
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
 procedure TCustomWSocket.DeallocateSocketHWnd;
 begin
-{$IFDEF DELPHI1}
-    DeallocateHWnd(FWindowHandle);
-{$ELSE}
     { Wilfried added check for existing window }
     if FWindowHandle = 0 then
         Exit;
@@ -3591,7 +3326,6 @@ begin
     { method XSocketDeallocateHWnd(FWindowHandle);                          }
     if XSocketDeallocateHWnd(FWindowHandle) then
         FWindowHandle := 0;
-{$ENDIF}
 end;
 
 
@@ -3625,14 +3359,14 @@ end;
 {$IFNDEF NOFORMS}
 function AllocateHWnd(Method: TWndMethod): HWND;
 begin
-    {$IFDEF CONDITIONALEXPRESSIONS}{$IF CompilerVersion >= 20.0}Result := Classes.AllocateHWnd(Method);{$ELSE}Result := Forms.AllocateHWnd(Method);{$IFEND}{$ELSE}Result := Forms.AllocateHWnd(Method);{$ENDIF}
+    Result := Classes.AllocateHWnd(Method);
 end;
 
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
 procedure DeallocateHWnd(Wnd: HWND);
 begin
-{$IFDEF CONDITIONALEXPRESSIONS}{$IF CompilerVersion >= 20.0}    Classes.DeallocateHWnd(Wnd);{$ELSE}    Forms.DeallocateHWnd(Wnd);{$IFEND}{$ELSE}    Forms.DeallocateHWnd(Wnd);{$ENDIF}
+    Classes.DeallocateHWnd(Wnd);
 end;
 {$ENDIF}
 
@@ -3906,11 +3640,6 @@ begin
     if lCount = 0 then        { GetRcvdCount say nothing, will try anyway }
         LCount := 255;        { some reasonable arbitrary value           }
 
-{$IFDEF DELPHI1}
-    { Delphi 1 strings are limited }
-    if lCount > High(Result) then
-        lCount := High(Result);
-{$ENDIF}
 
     SetLength(Result, lCount);
     lCount := Receive(@Result[1], lCount);
@@ -4089,17 +3818,8 @@ begin
                     oBuffer.Remove(Count);
                     if Count < Len then begin
                         { Could not write as much as we wanted. Stop sending }
-    {$IFDEF DELPHI1}
-                        { A bug in some Trumpet Winsock implementation break the  }
-                        { background sending. Jan Tomasek <xtomasej@feld.cvut.cz> }
-                        if not TrumpetCompability then begin
-                            {bWrite := FALSE;23/12/01}
-                            bMore  := FALSE;
-                        end;
-    {$ELSE}
                         {bWrite := FALSE;23/12/01}
                         bMore  := FALSE;
-    {$ENDIF}
                     end;
                 end;
             end;
@@ -4232,7 +3952,7 @@ procedure TCustomWSocket.ASyncReceive(
     MySocketOptions : TWSocketOptions);
 var
     bMore    : Boolean;
-    lCount   : {$IFDEF FPC} LongWord; {$ELSE} LongInt; {$ENDIF}
+    lCount   :  LongInt; 
     TrashCan : array [0..1023] of AnsiChar;
 begin
     bMore := TRUE;
@@ -4634,9 +4354,6 @@ begin
     if Length(sLocalAddr) = 0 then
         sLocalAddr := '0.0.0.0';
 {$IFDEF NEVER}
-{$IFDEF DELPHI1}
-    sLocalAddr := sLocalAddr + #0;
-{$ENDIF}
     IPAddr.S_addr := WSocket_Synchronized_inet_addr(@sLocalAddr[1]);
     if IPAddr.S_addr = u_long(INADDR_NONE) then
         RaiseException('SetLocalAddr(): Invalid IP address');
@@ -4717,14 +4434,6 @@ begin
     if WSocketIsDottedIP(InAddr) then begin
         { Address is a dotted numeric address like 192.161.124.32 }
         IPAddr := WSocket_Synchronized_inet_addr(szData);
-{$IFDEF DELPHI1}
-        { With Trumpet Winsock 2B and 30D (win 3.11), inet_addr returns faulty }
-        { results for 0.0.0.0                                                  }
-        if (IPAddr = INADDR_NONE) and (StrComp(szData, '0.0.0.0') = 0) then begin
-            Result.s_addr := 0;
-            Exit;
-        end;
-{$ENDIF}
         if IPAddr = u_long(INADDR_NONE) then begin
             if StrComp(szData, '255.255.255.255') = 0 then begin
                 Result.s_addr := u_long(INADDR_BROADCAST);
@@ -4971,12 +4680,7 @@ begin
     FDnsResult := '';
     FDnsResultList.Clear;
 
-{$IFDEF DELPHI1}
-    { Delphi 1 do not automatically add a terminating nul AnsiChar }
-    HostName := AHostName + #0;
-{$ELSE}
     HostName := AHostName;
-{$ENDIF}
     if WSocketIsDottedIP(Hostname) then begin   { 28/09/2002 }
         IPAddr.S_addr := WSocket_Synchronized_inet_addr(@HostName[1]);
         if IPAddr.S_addr <> u_long(INADDR_NONE) then begin
@@ -5138,7 +4842,6 @@ begin
         SocketError('setsockopt(SO_KEEPALIVE)');
         Exit;
     end;
-{$IFNDEF DELPHI1}
     if FKeepAliveOnOff = wsKeepAliveOnSystem then
         Exit;
 
@@ -5157,7 +4860,6 @@ begin
         SocketError('WSocket_WSAIoctl(SIO_KEEPALIVE_VALS)');
         Exit;
     end;
-{$ENDIF}
 end;
 
 
@@ -5600,16 +5302,8 @@ begin
     end;
 
     len := sizeof(sin);
-{$IFDEF DELPHI1} { Delphi 1 }
-    FASocket := WSocket_Synchronized_accept(FHSocket, TSockAddr(sin), len);
-{$ELSE}
-{$IFDEF VER90} { Delphi 2}
-    FASocket := WSocket_Synchronized_accept(FHSocket, TSockAddr(sin), len);
-{$ELSE}
     { Delphi 3/4, Bcb 1/3/4 use pointers instead of var parameters }
     FASocket := WSocket_Synchronized_accept(FHSocket, @sin, @len);
-{$ENDIF}
-{$ENDIF}
 
     if FASocket = INVALID_SOCKET then begin
         SocketError('Accept');
@@ -5808,7 +5502,7 @@ end;
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
 procedure TCustomWSocket.WaitForClose;
 var
-    lCount    : {$IFDEF FPC} LongWord; {$ELSE} LongInt; {$ENDIF}
+    lCount    :  LongInt; 
     Status    : Integer;
     Ch        : AnsiChar;
 begin
@@ -7071,11 +6765,7 @@ begin
                     if J >= BufSize then begin
                         { Need to allocate more buffer space }
                         NewSize := BufSize + 256;
-                        {$IFDEF DELPHI1}
-                        Buf := ReallocMem(Buf, BufSize, NewSize);
-                        {$ELSE}
                         ReallocMem(Buf, NewSize);
-                        {$ENDIF}
                         BufSize := NewSize;
                     end;
                     Buf[J] := FRcvdPtr[I];
@@ -7088,11 +6778,7 @@ begin
             if J >= FRcvBufSize then begin
                 { Current buffer is too small, allocate larger }
                 NewSize := J + 1;
-                {$IFDEF DELPHI1}
-                FRcvdPtr := ReallocMem(FRcvdPtr, FRcvBufSize, NewSize);
-                {$ELSE}
                 ReallocMem(FRcvdPtr, NewSize);
-                {$ENDIF}
                 FRcvBufSize := NewSize;
             end;
             { Move edited data back to original buffer }
@@ -7152,11 +6838,7 @@ begin
     if (FRcvdCnt + Cnt + 1) > FRcvBufSize then begin
         { Current buffer is too small, allocate larger }
         NewSize := FRcvdCnt + Cnt + 1;
-        {$IFDEF DELPHI1}
-        FRcvdPtr := ReallocMem(FRcvdPtr, FRcvBufSize, NewSize);
-        {$ELSE}
         ReallocMem(FRcvdPtr, NewSize);
-        {$ENDIF}
         FRcvBufSize := NewSize;
     end;
 
@@ -7393,18 +7075,6 @@ end;
 {$I WSocketImplSsl.inc}
 {$ENDIF}
 
-{$IFDEF DELPHI1}
-begin
-    IPList := TStringList.Create;
-    {
-      Delphi 1 has no finalization. When your application terminates, you
-      should add a call to WSocketUnloadWinsock to unload winsock from memory.
-      It is done automatically for you when the last TWSocket component is
-      destroyed but if you do any winsock call after that, you must call
-      WSocketUnloadWinsock yourself. It is safe to call WSocketUnloadWinsock
-      even if it has already been done.
-    }
-{$ELSE}
 initialization
     OutputDebugString('wsocket.pas initialization section');
     IPList         := TStringList.Create;
@@ -7448,7 +7118,6 @@ finalization
     DeleteCriticalSection(SslCritSect);
 {$ENDIF}
 
-{$ENDIF}
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
 

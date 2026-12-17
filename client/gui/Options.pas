@@ -1,9 +1,6 @@
 unit Options;
 
 // Added by F. Libaud
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 {$I jedi.inc}
 {$I compopt.inc}
@@ -1364,7 +1361,7 @@ begin
   end;}
   {$ENDIF ~IDEDLL}
 
-  if not DirectoryExists(edTempDir.Text) then
+  if not System.SysUtils.DirectoryExists(edTempDir.Text) then
   begin
     lbSelectSheet.ItemIndex := cspFolders;
     lbSelectSheetClick(Self);
@@ -1397,7 +1394,7 @@ begin
 
   if edBckupPath.Text <> '' then
   begin
-    if not DirectoryExists(edBckupPath.Text) then
+    if not System.SysUtils.DirectoryExists(edBckupPath.Text) then
     begin
       lbSelectSheet.ItemIndex := cspBackup;
       lbSelectSheetClick(Self);

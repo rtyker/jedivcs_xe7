@@ -421,12 +421,7 @@ begin
   inherited Create;
 
   {set the default line terminator}
-  {$IFDEF MSWINDOWS}
   FLineDelim := ldCRLF;
-  {$ENDIF}
-  {$IFDEF POSIX}
-  FLineDelim := ldLF;
-  {$ENDIF}
 
   {create and initialize the buffer}
   GetMem(FBuffer, LogBufferSize);

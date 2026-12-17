@@ -453,9 +453,7 @@ function VerifyTar(Strm : TStream) : TAbArchiveType;
 implementation
 
 uses
-  {$IFDEF MSWINDOWS}
   Windows, // Fix inline warnings
-  {$ENDIF MSWINDOWS}
   Math, RTLConsts, SysUtils, IOUtils, Character, AbBytes, AbCharset, AbVMStrm, AbExcept;
 
 { ****************** Helper functions Not from Classes Above ***************** }
@@ -699,9 +697,7 @@ end;
 function TAbTarItem.GetNativeFileAttributes : Integer;
 begin
   Result := AbToInt32(GetExternalFileAttributes);
-{$IFDEF MSWINDOWS}
   Result := AbUnix2DosFileAttributes(Result);
-{$ENDIF}
 end;
 
 function TAbTarItem.GetUncompressedSize: Int64;
@@ -2085,7 +2081,6 @@ var
   lValue : string;
 begin
   lValue := Value;
-  {$IFDEF MSWINDOWS}
   if DOSMode then begin
     {Add the base directory to the filename before converting }
     {the file spec to the short filespec format. }
@@ -2097,7 +2092,6 @@ begin
     end;
     lValue := AbGetShortFileSpec( lValue );
   end;
-  {$ENDIF MSWINDOWS}
 
   { Should always trip drive info if on a Win/Dos system }
   StoreOptions := StoreOptions + [soStripDrive];

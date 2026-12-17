@@ -52,9 +52,6 @@ unit DiffUnit;
 
 interface
 
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 uses
   Winapi.Windows, System.SysUtils, System.Classes, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics;
@@ -213,16 +210,9 @@ begin
     //if fPrecision = 5 then EmpiricalPC := 46 else EmpiricalPC := 10;
     //after the midpoint is found, the simplest way to estimate progress
     //is to use a high-resolution counter ...
-    {$IFDEF VER100}
-    if fQpc2.quadpart = 0 then QueryPerformanceCounter(fQpc2);
-    QueryPerformanceCounter(fQpc3);
-    fOnProgress(self, trunc((fQpc3.quadpart-fQpc1.quadpart)*EmpiricalPC /
-      (fQpc2.quadpart-fQpc1.quadpart)) );
-    {$ELSE}
     if fQpc2 = 0 then QueryPerformanceCounter(fQpc2);
     QueryPerformanceCounter(fQpc3);
     fOnProgress(self, ((fQpc3-fQpc1)*EmpiricalPC div (fQpc2-fQpc1)) );
-    {$ENDIF}
   end;
 end;
 {$ENDIF}
@@ -264,11 +254,7 @@ begin
   fProgressTimer.Enabled := true;
   fProgressTimer.Interval := fProgressInterval;
   QueryPerformanceCounter(fQpc1);
-  {$IFDEF VER100}
-  fQpc2.QuadPart := 0;
-  {$ELSE}
   fQpc2 := 0;
-  {$ENDIF}
   {$ENDIF}
 
   IntArr_f := nil; IntArr_b := nil;

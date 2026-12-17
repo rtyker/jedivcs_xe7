@@ -19,8 +19,7 @@ uses
   FavOpenDialog, JvComponent, JvPluginManager, JvComCtrls, JvSplitter,
   JVCSDataClasses, JVCSInterfaces, JVCSClasses, JVCSLineHistoryDefaultProvider,
   JVCSLineHistoryFrame, JVCSLineHistoryUnit, JVCSLabelHistory, JVCSBrowserFrame,
-  SaveWIP    {$IFNDEF  DELPHI7_UP}, ThemeMgr, JvComponentBase, System.Actions,
-  JvExExtCtrls, JvExComCtrls    {$ENDIF};
+  SaveWIP    ;
 
 type
   // Listview columns width
@@ -730,9 +729,6 @@ type
     {$IFDEF REPORTDLL}
     ReportDLLHandle: THandle;
     {$ENDIF REPORTDLL}
-    {$IFNDEF  DELPHI7_UP}
-      FThemeManager : TThemeManager;
-    {$ENDIF}
     {$IFNDEF IDEDLL}
     FPressedESC: Boolean;
     OpenProjectBusy: Boolean;
@@ -1016,9 +1012,6 @@ begin
   JclDebug.TraceMsg('PM: FormCreate');
   {$ENDIF DEBUG}
   try
-    {$IFNDEF  DELPHI7_UP}
-      FThemeManager := TThemeManager.Create(self);
-    {$ENDIF ~DELPHI7_UP}
     {$IFNDEF IDEDLL}
     sDLLDirectory := GetSelfFileLocation;
       {$IFNDEF DELPHI2007_UP}   //VISTA support integrated ok since DELPHI2007
@@ -5673,9 +5666,6 @@ begin
   FreeAndNil(VCSModuleHistoryWindow);
   RefreshDispatcher.RemoveClient(JVCSDockLockedModulesWindow);
   FreeAndNil(JVCSDockLockedModulesWindow);
-  {$IFNDEF  DELPHI7_UP}
-  FreeAndNil(FThemeManager);
-  {$ENDIF ~DELPHI7_UP}
 
   {$IFNDEF IDEDLL}
   if Assigned(FIcon) then

@@ -7,9 +7,6 @@ unit FavOpenDialog;
 
 { TODO -oFL : Unit to be review for LCL implementation }
 
-{$ifdef FPC}
-  {$MODE DELPHI}
-{$endif}
 
 {$I jedi.inc}
 {$I compopt.inc}
@@ -273,7 +270,7 @@ procedure tfavopendialog.fbuttonclick(sender:tobject);
 var sr :string;
 begin
      sr := getfolderpath;
-     if fileexists(sr) or directoryexists(sr) or directoryexists(sr+'\') then begin
+     if fileexists(sr) or System.SysUtils.DirectoryExists(sr) or System.SysUtils.DirectoryExists(sr+'\') then begin
         addfavorite(fcombo.items,sr,true);
         fcombo.ItemIndex := 0;
         fbutton.enabled := false;

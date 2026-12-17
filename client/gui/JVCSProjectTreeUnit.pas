@@ -451,12 +451,6 @@ end;
 
 // Derived from "Like" by Michael Winter
 function StrMatches(const Substr, S: string; const Index: Integer; var AOutputStr: string): Boolean;
-{$IFDEF CLR}
-begin
-  Result := Substr = S;
-  { TODO : StrMatches }
-end;
-{$ELSE}
 var
   StringPtr: PChar;
   PatternPtr: PChar;
@@ -598,7 +592,6 @@ begin
     until False;
   until False;
 end;
-{$ENDIF CLR}
 
 function HasMatchingSubgroup(AGroup: TProjectTreeGroup; var AOutputStr: string; ACaseInSensitive: Boolean; const AFilter: string = ''): Boolean;
 var

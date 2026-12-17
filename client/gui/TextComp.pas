@@ -696,8 +696,8 @@ procedure TCompareModuleList.PrepareModules;
 var
   I: Integer;
 begin
-  ForceDirectories(FTargetDir1);
-  ForceDirectories(FTargetDir2);  
+  System.SysUtils.ForceDirectories(FTargetDir1);
+  System.SysUtils.ForceDirectories(FTargetDir2);  
   for I := 0 to Count - 1 do
   begin
     if not (cmfRevisionsLoaded in Items[I].Flags) then
@@ -1666,7 +1666,7 @@ begin
   Result := False;
   CompFile := '';
   TargetDir := SetBackSlash(TargetDir);
-  if not DirectoryExists(TargetDir) then
+  if not System.SysUtils.DirectoryExists(TargetDir) then
   begin
     CreateRes := CreateTargetDir(TargetDir);
     if CreateRes <> 0 then 
@@ -1978,7 +1978,7 @@ begin
   Result := False;
   CompFile := '';
   TargetDir := SetBackSlash(TargetDir);
-  if not DirectoryExists(TargetDir) then
+  if not System.SysUtils.DirectoryExists(TargetDir) then
   begin
     CreateRes := CreateTargetDir(TargetDir);
     if CreateRes <> 0 then 

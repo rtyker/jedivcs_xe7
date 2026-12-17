@@ -198,9 +198,7 @@ uses
 {$IFDEF Bzip2Runtime}
   dynlibs,
 {$ENDIF}
-{$IFDEF MSWINDOWS}
   Windows,
-{$ENDIF}
   AbCrtl, AbUtils;
 
 const
@@ -215,7 +213,6 @@ const
 {$IFEND}
 
 {$IFDEF Bzip2Static}
-{$IFDEF MSWINDOWS}
   {$IF DEFINED(CPU386)}
     {$L Win32\blocksort.obj}
     {$L Win32\huffman.obj}
@@ -229,7 +226,6 @@ const
     {$L Win64\decompress.obj}
     {$L Win64\bzlib.obj}
   {$IFEND}
-{$ENDIF}
 
 procedure BZ2_hbMakeCodeLengths; external {$IFDEF USE_LIBBZ2}libbz2{$ENDIF};
 procedure BZ2_blockSort; external {$IFDEF USE_LIBBZ2}libbz2{$ENDIF};
@@ -417,71 +413,71 @@ var
   // deflate compresses data
   BZ2_bzCompressInit: function(var strm: TBZStreamRec; blockSize100k: Integer;
     verbosity: Integer; workFactor: Integer): Integer;
-    {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF}
+    stdcall;
   BZ2_bzCompress: function(var strm: TBZStreamRec; action: Integer): Integer;
-    {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF}
+    stdcall;
   BZ2_bzCompressEnd: function (var strm: TBZStreamRec): Integer;
-    {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF}
+    stdcall;
   BZ2_bzBuffToBuffCompress: function(dest: Pointer; var destLen: Integer;
     source: Pointer; sourceLen, blockSize100k, verbosity, workFactor: Integer): Integer;
-    {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF}
+    stdcall;
   // inflate decompresses data
   BZ2_bzDecompressInit: function(var strm: TBZStreamRec; verbosity: Integer;
     small: Integer): Integer;
-    {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF}
+    stdcall;
   BZ2_bzDecompress: function(var strm: TBZStreamRec): Integer;
-    {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF}
+    stdcall;
   BZ2_bzDecompressEnd: function(var strm: TBZStreamRec): Integer;
-    {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF}
+    stdcall;
   BZ2_bzBuffToBuffDecompress: function(dest: Pointer; var destLen: Integer;
     source: Pointer; sourceLen, small, verbosity: Integer): Integer;
-    {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF}
+    stdcall;
 {$ELSE}
 // deflate compresses data
 function BZ2_bzCompressInit(var strm: TBZStreamRec; blockSize100k: Integer;
   verbosity: Integer; workFactor: Integer): Integer;
-  {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF} external
+  stdcall; external
   {$IFDEF USE_LIBBZ2}libbz2{$ENDIF}
-  {$IFDEF MACOS}name '_BZ2_bzCompressInit'{$ENDIF};
+  ;
 
 function BZ2_bzCompress(var strm: TBZStreamRec; action: Integer): Integer;
-  {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF} external
+  stdcall; external
   {$IFDEF USE_LIBBZ2}libbz2{$ENDIF}
-  {$IFDEF MACOS}name '_BZ2_bzCompress'{$ENDIF};
+  ;
 
 function BZ2_bzCompressEnd(var strm: TBZStreamRec): Integer;
-  {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF} external
+  stdcall; external
   {$IFDEF USE_LIBBZ2}libbz2{$ENDIF}
-  {$IFDEF MACOS}name '_BZ2_bzCompressEnd'{$ENDIF};
+  ;
 
 function BZ2_bzBuffToBuffCompress(dest: Pointer; var destLen: Integer; source: Pointer;
   sourceLen, blockSize100k, verbosity, workFactor: Integer): Integer;
-  {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF} external
+  stdcall; external
   {$IFDEF USE_LIBBZ2}libbz2{$ENDIF}
-  {$IFDEF MACOS}name '_BZ2_bzBuffToBuffCompress'{$ENDIF};
+  ;
 
 // inflate decompresses data
 function BZ2_bzDecompressInit(var strm: TBZStreamRec; verbosity: Integer;
   small: Integer): Integer;
-  {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF} external
+  stdcall; external
   {$IFDEF USE_LIBBZ2}libbz2{$ENDIF}
-  {$IFDEF MACOS}name '_BZ2_bzDecompressInit'{$ENDIF};
+  ;
 
 function BZ2_bzDecompress(var strm: TBZStreamRec): Integer;
-  {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF} external
+  stdcall; external
   {$IFDEF USE_LIBBZ2}libbz2{$ENDIF}
-  {$IFDEF MACOS}name '_BZ2_bzDecompress'{$ENDIF};
+  ;
 
 function BZ2_bzDecompressEnd(var strm: TBZStreamRec): Integer;
-  {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF} external
+  stdcall; external
   {$IFDEF USE_LIBBZ2}libbz2{$ENDIF}
-  {$IFDEF MACOS}name '_BZ2_bzDecompressEnd'{$ENDIF};
+  ;
 
 function BZ2_bzBuffToBuffDecompress(dest: Pointer; var destLen: Integer; source: Pointer;
   sourceLen, small, verbosity: Integer): Integer;
-  {$IFDEF MSWINDOWS}stdcall;{$ELSE}cdecl;{$ENDIF} external
+  stdcall; external
   {$IFDEF USE_LIBBZ2}libbz2{$ENDIF}
-  {$IFDEF MACOS}name '_BZ2_bzBuffToBuffDecompress'{$ENDIF};
+  ;
 {$ENDIF}
 
 procedure LoadBzip2DLL;
