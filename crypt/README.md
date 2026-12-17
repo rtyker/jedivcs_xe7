@@ -22,6 +22,11 @@ com a mesma saída.
 .\crypt\testa.ps1 -Cerquilha   # inclui senhas iniciadas por # (fora do escopo, ver pendencias)
 ```
 
+O comparador (`crypt\teste\CryptTest.dpr`) também aceita:
+`CryptTest <original.dll> <nova.dll> <semente> [casos] faixa` (mede a faixa do preenchimento
+da `Encrypt1`), `... caso <n> [<chave>]` (trunca o `Encrypt2` com Value de `n` caracteres) e
+`... normal <maxlen>` (senha do `Encrypt2` até `maxlen`, padrão 20).
+
 A DLL nova sai em `compilados\crypt`. O detalhe das divergências fica em
 `compilados\crypt\comparacao.log`.
 

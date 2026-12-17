@@ -48,13 +48,20 @@ begin
   if Length(Plain) < MarkerLimit then
     Plain := Plain + '~#~';
   while Length(Plain) < MaxValueLength do
-    Plain := Plain + AnsiChar(Random(256)); // PENDENTE: faixa dos bytes de preenchimento
+    Plain := Plain + AnsiChar(55 + Random(71)); // faixa da original medida: 55..125
   Result := Scramble(Plain);
 end;
 
 function CryptEncrypt2(const Value: ShortString; Key: TDateTime): ShortString;
+var
+  Plain: AnsiString;
 begin
-  Result := Scramble(AnsiString(Value) + '~*~' + AnsiString(FloatToStr(Key)));
+  Plain := AnsiString(Value) + '~*~' + AnsiString(FloatToStr(Key));
+  // A original: se passar de 64 caracteres, corta em 63 (medido: 64 e mantido,
+  // 65 ou mais vira 63). Defeito do original que faz parte do formato.
+  if Length(Plain) > 64 then
+    Plain := Copy(Plain, 1, 63);
+  Result := Scramble(Plain);
 end;
 
 end.

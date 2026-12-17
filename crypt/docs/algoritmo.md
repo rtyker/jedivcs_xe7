@@ -23,8 +23,8 @@ O cliente chama `Encrypt2` com `Key - 1/86400` (um segundo a menos), em `JVCSCry
 
 | Função | Montagem | Situação |
 |---|---|---|
-| `Encrypt2` | `Value + '~*~' + FloatToStr(Key)` | confirmado |
-| `Encrypt1` | até 50 caracteres de `Value`; se tiver menos de 47, acrescenta `'~#~'`; completa até 50 com bytes aleatórios | parte fixa confirmada; faixa dos aleatórios não |
+| `Encrypt2` | `Value + '~*~' + FloatToStr(Key)`; se passar de 64 caracteres, corta em 63 | confirmado |
+| `Encrypt1` | até 50 caracteres de `Value`; se tiver menos de 47, acrescenta `'~#~'`; completa até 50 com bytes aleatórios de 55 a 125 | confirmado |
 
 `FloatToStr` usa o separador decimal do Windows. Cliente e servidor precisam concordar.
 
@@ -43,8 +43,9 @@ A saída é texto: cada byte vira `'#'` seguido do número decimal (`#94#87...`)
 
 A análise indica `Randomize` e `Random` do Delphi, com semente tirada da hora do sistema.
 Por isso `Encrypt1` dá um resultado diferente a cada chamada, e o comparador confere só o
-tamanho e a parte fixa. Se o servidor apenas compara textos cifrados (`fvcs_CryptCompare`),
-como a análise supõe, o preenchimento é tratado por ele. Não confirmado.
+tamanho e a parte fixa. A faixa do preenchimento foi medida em 55..125 (ver `pendencias.md`).
+Se o servidor apenas compara textos cifrados (`fvcs_CryptCompare`), como a análise supõe, o
+preenchimento é tratado por ele. Não confirmado.
 
 ## Servidor
 
