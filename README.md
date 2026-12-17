@@ -15,7 +15,7 @@ Origem do código: https://github.com/Libaud/JediVCS
 | `db` | Scripts de banco de dados |
 | `common` | Units compartilhadas |
 | `components` | Componentes incluídos no projeto |
-| `crypt` | Units de criptografia e a `FVCSCrypt.dll` original (sem código-fonte) |
+| `crypt` | Units de criptografia, `FVCSCrypt.dll` original e o projeto para reproduzi-la (ver `crypt/README.md`) |
 
 A `FVCSCrypt.dll` precisa estar na mesma pasta do executável do cliente.
 
