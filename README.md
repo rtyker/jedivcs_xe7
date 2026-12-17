@@ -22,15 +22,16 @@ A `FVCSCrypt.dll` precisa estar na mesma pasta do executável do cliente.
 ## Compilação
 
 ```powershell
-.\compila.ps1
+.\compila.ps1                              # cliente GUI
+.\compila.ps1 -Dproj console\jvcs.dproj    # cliente de console
 ```
 
-Compila o cliente GUI com o Library Path da IDE e grava em `compilados`.
+Compila com o Library Path da IDE e grava em `compilados`.
 
 ## Situação
 
 - Cliente GUI: compila.
-- Cliente de console: não compila (erro em `console/TZHandling.pas`).
+- Cliente de console: compila.
 - Diff, DLL da IDE e servidor: ainda não portados.
 
 ## Licença

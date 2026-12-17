@@ -129,6 +129,8 @@ Unit history(JEDI VCS):
 
 program jvcs;
 
+{$APPTYPE CONSOLE}
+
 {$IFDEF FPC}
   {$MODE Delphi}
 {$ENDIF}

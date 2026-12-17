@@ -227,7 +227,7 @@ begin
     {$ENDIF ~UNICODE}
     begin
       System.Delete(GMTStr, I, 1);
-      System.Insert({$IFDEF RTL220_UP}FormatSettings.{$ENDIF}FormatSettings.DecimalSeparator, GMTStr, I);
+      System.Insert(FormatSettings.DecimalSeparator, GMTStr, I);
       Break;
     end;
   (* Step 2 : translate to GMT based DateTime value *)
