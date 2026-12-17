@@ -1,0 +1,26 @@
+# Saida de compilacao
+compilados/
+*.dcu
+*.exe
+*.bpl
+*.dcp
+*.map
+*.drc
+*.identcache
+*.local
+*.stat
+*.log
+*.lsp
+*.bpi
+
+# DLLs, menos a de criptografia usada em execucao
+*.dll
+!/crypt/FVCSCrypt.dll
+
+# Temporarios da IDE
+__history/
+*.~*
+
+# Credenciais
+.env
+*.env

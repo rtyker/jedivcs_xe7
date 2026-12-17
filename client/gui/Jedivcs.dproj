@@ -1,0 +1,403 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{181129E7-53D9-47AC-A30A-CFF7C2F83F04}</ProjectGuid>
+        <MainSource>Jedivcs.dpr</MainSource>
+        <Base>True</Base>
+        <Config Condition="'$(Config)'==''">Debug</Config>
+        <TargetedPlatforms>1</TargetedPlatforms>
+        <AppType>Application</AppType>
+        <FrameworkType>VCL</FrameworkType>
+        <ProjectVersion>16.1</ProjectVersion>
+        <Platform Condition="'$(Platform)'==''">Win32</Platform>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Base)'=='true') or '$(Base_Win32)'!=''">
+        <Base_Win32>true</Base_Win32>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Base)'=='true') or '$(Base_Win64)'!=''">
+        <Base_Win64>true</Base_Win64>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Release' or '$(Cfg_1)'!=''">
+        <Cfg_1>true</Cfg_1>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Debug' or '$(Cfg_2)'!=''">
+        <Cfg_2>true</Cfg_2>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base)'!=''">
+        <DCC_ExeOutput>..\..\compilados</DCC_ExeOutput>
+        <DCC_DcuOutput>..\..\compilados\dcu\gui</DCC_DcuOutput>
+        <DCC_Namespace>Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;System;Xml;Data;Datasnap;Web;Soap;Winapi;FireDAC.VCLUI;System.Win;FMXTee.Editor;FMX;$(DCC_Namespace)</DCC_Namespace>
+        <DCC_UnitSearchPath>..\..\components;..\..\common;..\..\crypt;C:\componentes\xe7\Virtual-TreeView-7.6.6\Source;C:\componentes\xe7\SynEdit\SynEdit-SynEdit-2.1.0-beta\Source;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\dcu;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jvcl\dcu;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jcl\source\common;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jcl\source\windows;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jcl\source\vcl;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jcl\source\include;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jcl\source\include\jedi;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_IncludePath>C:\componentes\xe7\Virtual-TreeView-7.6.6\Source;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jcl\source\include;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jcl\source\include\jedi;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jvcl\source\include;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jvcl\source;.;$(DCC_IncludePath)</DCC_IncludePath>
+        <DCC_Define>WINDOWS;UNISYNEDIT;$(DCC_Define)</DCC_Define>
+        <SanitizedProjectName>Jedivcs</SanitizedProjectName>
+        <DCC_ImageBase>00400000</DCC_ImageBase>
+        <DCC_F>false</DCC_F>
+        <DCC_N>false</DCC_N>
+        <VerInfo_Keys>CompanyName=;FileDescription=;FileVersion=1.0.0.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProductName=;ProductVersion=1.0.0.0;Comments=;CFBundleName=</VerInfo_Keys>
+        <DCC_K>false</DCC_K>
+        <VerInfo_Locale>1046</VerInfo_Locale>
+        <DCC_E>false</DCC_E>
+        <DCC_S>false</DCC_S>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win32)'!=''">
+        <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
+        <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;$(DCC_Namespace)</DCC_Namespace>
+        <Icon_MainIcon>Jedivcs_Icon.ico</Icon_MainIcon>
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <VerInfo_Keys>CompanyName=;FileDescription=;FileVersion=1.0.0.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProductName=;ProductVersion=1.0.0.0;Comments=</VerInfo_Keys>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win64)'!=''">
+        <Icon_MainIcon>Jedivcs_Icon.ico</Icon_MainIcon>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1)'!=''">
+        <DCC_LocalDebugSymbols>false</DCC_LocalDebugSymbols>
+        <DCC_DebugInformation>0</DCC_DebugInformation>
+        <DCC_SymbolReferenceInfo>0</DCC_SymbolReferenceInfo>
+        <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2)'!=''">
+        <DCC_GenerateStackFrames>true</DCC_GenerateStackFrames>
+        <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
+        <DCC_Optimize>false</DCC_Optimize>
+    </PropertyGroup>
+    <ItemGroup>
+        <DelphiCompile Include="$(MainSource)">
+            <MainSource>MainSource</MainSource>
+        </DelphiCompile>
+        <DCCReference Include="ProjAdmin.pas">
+            <Form>VCSProjAdmin</Form>
+        </DCCReference>
+        <DCCReference Include="Progress.pas">
+            <Form>VCSProgress</Form>
+        </DCCReference>
+        <DCCReference Include="AddNewFamily.pas">
+            <Form>VCSAddFamily</Form>
+        </DCCReference>
+        <DCCReference Include="AddNewLabel.pas">
+            <Form>VCSAddLabel</Form>
+        </DCCReference>
+        <DCCReference Include="AddNewMilestone.pas">
+            <Form>VCSAddMilestone</Form>
+        </DCCReference>
+        <DCCReference Include="AddNewUser.pas">
+            <Form>VCSAddUser</Form>
+        </DCCReference>
+        <DCCReference Include="AddShareModule.pas">
+            <Form>VCSAddSharedModule</Form>
+        </DCCReference>
+        <DCCReference Include="AssignLabels.pas">
+            <Form>VCSAssignLabels</Form>
+        </DCCReference>
+        <DCCReference Include="AssignMilestones.pas">
+            <Form>VCSAssignMilestones</Form>
+        </DCCReference>
+        <DCCReference Include="Backup.pas">
+            <Form>VCSBackup</Form>
+        </DCCReference>
+        <DCCReference Include="Branch.pas">
+            <Form>VCSBranch</Form>
+        </DCCReference>
+        <DCCReference Include="ChangeUserPW.pas">
+            <Form>VCSChangeUserPW</Form>
+        </DCCReference>
+        <DCCReference Include="CheckfBuild.pas">
+            <Form>VCSCheckfBuild</Form>
+        </DCCReference>
+        <DCCReference Include="ChkInSingle.pas">
+            <Form>VCSChkInSingle</Form>
+        </DCCReference>
+        <DCCReference Include="ChkOutSingle.pas">
+            <Form>VCSChkOutSingle</Form>
+        </DCCReference>
+        <DCCReference Include="Create.pas">
+            <Form>VCSLoad</Form>
+        </DCCReference>
+        <DCCReference Include="CrossRefList.pas">
+            <Form>VCSSelCrossRef</Form>
+        </DCCReference>
+        <DCCReference Include="CustViewFilter.pas">
+            <Form>VCSCustomViewFilter</Form>
+        </DCCReference>
+        <DCCReference Include="DBModule.pas">
+            <Form>DataModule1</Form>
+            <DesignClass>TDataModule</DesignClass>
+        </DCCReference>
+        <DCCReference Include="DeletePH.pas">
+            <Form>VCSDeletePH</Form>
+        </DCCReference>
+        <DCCReference Include="Description.pas">
+            <Form>VCSDescription</Form>
+        </DCCReference>
+        <DCCReference Include="FileFamilies.pas">
+            <Form>VCSFileFamilies</Form>
+        </DCCReference>
+        <DCCReference Include="HandleBlob.pas"/>
+        <DCCReference Include="history.pas">
+            <Form>VCSHistory</Form>
+        </DCCReference>
+        <DCCReference Include="ListView.pas">
+            <Form>VCSListView</Form>
+        </DCCReference>
+        <DCCReference Include="MaintainFFamilies.pas">
+            <Form>VCSMaintainFFamilies</Form>
+        </DCCReference>
+        <DCCReference Include="MaintainLabels.pas">
+            <Form>VCSMaintainLabels</Form>
+        </DCCReference>
+        <DCCReference Include="MaintainMilestones.pas">
+            <Form>VCSMaintainMilestones</Form>
+        </DCCReference>
+        <DCCReference Include="MaintainUsers.pas">
+            <Form>VCSMaintainUsers</Form>
+        </DCCReference>
+        <DCCReference Include="mergeversion.pas">
+            <Form>VCSMerge</Form>
+        </DCCReference>
+        <DCCReference Include="moduleinfo.pas">
+            <Form>VCSInfo</Form>
+        </DCCReference>
+        <DCCReference Include="MoveModules.pas">
+            <Form>VCSModMove</Form>
+        </DCCReference>
+        <DCCReference Include="NtfySend.pas">
+            <Form>NtfySendForm</Form>
+        </DCCReference>
+        <DCCReference Include="Options.pas">
+            <Form>VCSOptions</Form>
+        </DCCReference>
+        <DCCReference Include="Password.pas">
+            <Form>VCSPassword</Form>
+        </DCCReference>
+        <DCCReference Include="PHFilter.pas">
+            <Form>VCSPHistoryFilter</Form>
+        </DCCReference>
+        <DCCReference Include="About.pas">
+            <Form>VCSAbout</Form>
+        </DCCReference>
+        <DCCReference Include="Yes2allDlg.pas">
+            <Form>VCSYes2AllDlg</Form>
+        </DCCReference>
+        <DCCReference Include="ProjectHist.pas">
+            <Form>VCSProjectHistory</Form>
+        </DCCReference>
+        <DCCReference Include="ProjectRights.pas">
+            <Form>VCSProjectRights</Form>
+        </DCCReference>
+        <DCCReference Include="ProjectTree.pas">
+            <Form>VCSProjectTree</Form>
+        </DCCReference>
+        <DCCReference Include="Purge.pas">
+            <Form>VCSPurge</Form>
+        </DCCReference>
+        <DCCReference Include="RemoveProj.pas">
+            <Form>VCSRemoveProj</Form>
+        </DCCReference>
+        <DCCReference Include="RenameProj.pas">
+            <Form>VCSRenameProj</Form>
+        </DCCReference>
+        <DCCReference Include="SearchModules.pas">
+            <Form>VCSSearchModules</Form>
+        </DCCReference>
+        <DCCReference Include="SelectFolder.pas">
+            <Form>VCSSelectFolder</Form>
+        </DCCReference>
+        <DCCReference Include="SelectList.pas">
+            <Form>VCSSelectList</Form>
+        </DCCReference>
+        <DCCReference Include="SelectProjectID.pas">
+            <Form>VCSSelectProject</Form>
+        </DCCReference>
+        <DCCReference Include="ServerOptions.pas">
+            <Form>VCSServerOptions</Form>
+        </DCCReference>
+        <DCCReference Include="Std_ListView.pas">
+            <Form>VCSStdListView</Form>
+        </DCCReference>
+        <DCCReference Include="Syncronice.pas">
+            <Form>VCSSync</Form>
+        </DCCReference>
+        <DCCReference Include="Textcomp.pas">
+            <Form>VCSTextCompare</Form>
+        </DCCReference>
+        <DCCReference Include="todo.pas">
+            <Form>VCSToDo</Form>
+        </DCCReference>
+        <DCCReference Include="todoedit.pas">
+            <Form>VCSToDoEdit</Form>
+        </DCCReference>
+        <DCCReference Include="ToDoFilter.pas">
+            <Form>VCSToDoFilter</Form>
+        </DCCReference>
+        <DCCReference Include="Touch.pas">
+            <Form>VCSTouch</Form>
+        </DCCReference>
+        <DCCReference Include="VCSBase.pas"/>
+        <DCCReference Include="VCSProcBase.pas"/>
+        <DCCReference Include="WaitforServer.pas">
+            <Form>VCSWaitforServer</Form>
+        </DCCReference>
+        <DCCReference Include="WCViewFilter.pas">
+            <Form>VCSWCViewFilter</Form>
+        </DCCReference>
+        <DCCReference Include="Whoami.pas">
+            <Form>VCSWhoami</Form>
+        </DCCReference>
+        <DCCReference Include="OpenProject.pas">
+            <Form>VCSOpenProject</Form>
+        </DCCReference>
+        <DCCReference Include="EditIP.pas">
+            <Form>VCSEditIP</Form>
+        </DCCReference>
+        <DCCReference Include="SelectDrive.pas">
+            <Form>VCSSelectDrive</Form>
+        </DCCReference>
+        <DCCReference Include="SimpleReport.pas">
+            <Form>VCSSimpleReport</Form>
+        </DCCReference>
+        <DCCReference Include="KWExpansion.pas"/>
+        <DCCReference Include="MaintainBugs.pas">
+            <Form>VCSMaintainBugs</Form>
+        </DCCReference>
+        <DCCReference Include="AddNewBug.pas">
+            <Form>VCSAddBug</Form>
+        </DCCReference>
+        <DCCReference Include="AssignBugs.pas">
+            <Form>VCSAssignBugs</Form>
+        </DCCReference>
+        <DCCReference Include="ListEdit.pas">
+            <Form>VCSListEdit</Form>
+        </DCCReference>
+        <DCCReference Include="CompareFolders.pas">
+            <Form>VCSCompareFolders</Form>
+        </DCCReference>
+        <DCCReference Include="AddNewGroup.pas">
+            <Form>VCSAddNewGroup</Form>
+        </DCCReference>
+        <DCCReference Include="TimeLogFilter.pas">
+            <Form>VCSTLFilter</Form>
+        </DCCReference>
+        <DCCReference Include="AddNewCompareTool.pas">
+            <Form>VCSAddCompareTool</Form>
+        </DCCReference>
+        <DCCReference Include="DirectSQL.pas">
+            <Form>VCSDirectSQL</Form>
+        </DCCReference>
+        <DCCReference Include="Distribution.pas">
+            <Form>VCSDistribution</Form>
+        </DCCReference>
+        <DCCReference Include="SMTPSend.pas"/>
+        <DCCReference Include="TZHandling.pas"/>
+        <DCCReference Include="Plugins.pas">
+            <Form>VCSPlugin</Form>
+        </DCCReference>
+        <DCCReference Include="DirWatch.pas">
+            <Form>VCSDirWatch</Form>
+        </DCCReference>
+        <DCCReference Include="..\..\common\VCSCommon.pas"/>
+        <DCCReference Include="BugWindow.pas">
+            <Form>VCSBugWindow</Form>
+        </DCCReference>
+        <DCCReference Include="JVCSDockForm.pas">
+            <Form>JVCSDockableForm</Form>
+        </DCCReference>
+        <DCCReference Include="ModuleHistoryWindow.pas">
+            <Form>VCSModuleHistoryWindow</Form>
+        </DCCReference>
+        <DCCReference Include="ConfigStorage.pas"/>
+        <DCCReference Include="JVCSGUIClientResources.pas"/>
+        <DCCReference Include="JVCSBaseAboutDialog.pas">
+            <Form>JVCSBaseAboutDlg</Form>
+        </DCCReference>
+        <DCCReference Include="JVCSBranchClientObj.pas"/>
+        <DCCReference Include="JVCSBrowserFrame.pas">
+            <Form>JVCSBrowserFrm</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="JVCSClientConsts.pas"/>
+        <DCCReference Include="JVCSDebug.pas"/>
+        <DCCReference Include="JVCSDebugView.pas"/>
+        <DCCReference Include="JVCSThreads.pas"/>
+        <DCCReference Include="JVCSClientDispatcher.pas"/>
+        <DCCReference Include="JVCSClientFunctions.pas"/>
+        <DCCReference Include="JVCSClientObj.pas"/>
+        <DCCReference Include="JVCSClientObjBase.pas"/>
+        <DCCReference Include="JVCSCompressedDiffDialog.pas">
+            <Form>VCSCompressedDiff</Form>
+        </DCCReference>
+        <DCCReference Include="JVCSCompressedDiffFrame.pas">
+            <Form>JVCSCompressedDiffFrm</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="JVCSCompressedDiffSynProxy.pas"/>
+        <DCCReference Include="JVCSCompressedDiffUnit.pas"/>
+        <DCCReference Include="JVCSConnect.pas"/>
+        <DCCReference Include="..\..\crypt\JVCSCrypt.pas"/>
+        <DCCReference Include="JVCSFunctions.pas"/>
+        <DCCReference Include="JVCSLabelHistory.pas">
+            <Form>VCSLabelHistory</Form>
+        </DCCReference>
+        <DCCReference Include="JVCSLanguage.pas"/>
+        <DCCReference Include="JVCSLineHistoryPropertyStorage.pas"/>
+        <DCCReference Include="JVCSLineHistoryDefaultProvider.pas"/>
+        <DCCReference Include="JVCSLineHistoryFrame.pas">
+            <Form>JVCSLineHistoryFrm</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="JVCSLineHistoryHighlighterUnit.pas"/>
+        <DCCReference Include="JVCSLineHistorySettingsDialog.pas">
+            <Form>JVCSLineHistorySettingsDlg</Form>
+        </DCCReference>
+        <DCCReference Include="JVCSLineHistoryUnit.pas"/>
+        <DCCReference Include="JVCSNewClientObj.pas"/>
+        <DCCReference Include="JVCSTypes.pas"/>
+        <DCCReference Include="JVCSForms.pas"/>
+        <None Include="..\StdPlugin\JEDIVCSPluginMsgConst.inc">
+            <ContainerId>File</ContainerId>
+        </None>
+        <None Include="..\credits.txt">
+            <ContainerId>File</ContainerId>
+        </None>
+        <BuildConfiguration Include="Debug">
+            <Key>Cfg_2</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Base">
+            <Key>Base</Key>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Release">
+            <Key>Cfg_1</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Delphi.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Delphi.Personality>
+                <Source>
+                    <Source Name="MainSource">Jedivcs.dpr</Source>
+                </Source>
+            </Delphi.Personality>
+            <Platforms>
+                <Platform value="Win32">True</Platform>
+                <Platform value="Win64">False</Platform>
+            </Platforms>
+        </BorlandProject>
+        <ProjectFileVersion>12</ProjectFileVersion>
+    </ProjectExtensions>
+    <!-- Caminhos de busca do build XE7 (espelha scratch_gui_build\build_gui.ps1) -->
+<Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
+    <Import Project="$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj" Condition="Exists('$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj')"/>
+</Project>
