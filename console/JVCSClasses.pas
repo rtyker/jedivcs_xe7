@@ -296,7 +296,7 @@ end;
 destructor TFastSortedList.Destroy;
 begin
   Clear;
-  FList.Free;
+  FreeAndNil(FList);
   inherited;
 end;
 

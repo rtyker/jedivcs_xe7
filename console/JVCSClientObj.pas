@@ -6073,8 +6073,8 @@ procedure GetClientObjectImplementorClasses(AClasslist: TStrings);
 implementation
 
 uses
-  {$IFDEF COMVERSION}    {$IFDEF DELPHI5}    ComObj,
-  {$ENDIF DELPHI5}    {$ENDIF COMVERSION}    JVCSClientFunctions;
+  {$IFDEF COMVERSION}    ComObj,
+  {$ENDIF COMVERSION}    JVCSClientFunctions;
 
 const
   BoolStrings: array[Boolean] of string = ('False', 'True');
@@ -7008,9 +7008,9 @@ destructor TJVCSGetProjectRights.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -7225,9 +7225,9 @@ destructor TJVCSGetUserlist.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -7411,9 +7411,9 @@ destructor TJVCSGetUsers.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -7864,9 +7864,9 @@ end;
 destructor TJVCSGetServerLog.Destroy;
 begin
   {$IFDEF COMVERSION}
-  FServerLogFileStreamAdapter.Free;
+  FreeAndNil(FServerLogFileStreamAdapter);
   {$ENDIF COMVERSION}
-  FServerLogFile.Free;
+  FreeAndNil(FServerLogFile);
   inherited Destroy;
 end;
 
@@ -8165,9 +8165,9 @@ destructor TJVCSSearchModules.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -8338,9 +8338,9 @@ destructor TJVCSGetDesertedModules.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -8492,9 +8492,9 @@ destructor TJVCSGetSpaceByProjects.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -8674,9 +8674,9 @@ destructor TJVCSGetSpaceByModules.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -8870,9 +8870,9 @@ destructor TJVCSLiveBackup.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -9193,14 +9193,14 @@ destructor TJVCSReadConfigData.Destroy;
 begin
   ClearInputItems;
   {$IFDEF COMVERSION}
-  FInterfaceInputItems.Free;
+  FreeAndNil(FInterfaceInputItems);
   {$ENDIF COMVERSION}
-  FInputItems.Free;
+  FreeAndNil(FInputItems);
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -9432,9 +9432,9 @@ destructor TJVCSWriteConfigData.Destroy;
 begin
   ClearInputItems;
   {$IFDEF COMVERSION}
-  FInterfaceInputItems.Free;
+  FreeAndNil(FInterfaceInputItems);
   {$ENDIF COMVERSION}
-  FInputItems.Free;
+  FreeAndNil(FInputItems);
   inherited Destroy;
 end;
 
@@ -9577,9 +9577,9 @@ destructor TJVCSGetProjectModuleList.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -9766,9 +9766,9 @@ destructor TJVCSGetBlankModuleList.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -9962,9 +9962,9 @@ destructor TJVCSGetSharedBy.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -10225,9 +10225,9 @@ destructor TJVCSRemoveProject.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -10452,9 +10452,9 @@ destructor TJVCSGetProjectReferences.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -10629,9 +10629,9 @@ destructor TJVCSAddUpdateProjectReferences.Destroy;
 begin
   ClearInputItems;
   {$IFDEF COMVERSION}
-  FInterfaceInputItems.Free;
+  FreeAndNil(FInterfaceInputItems);
   {$ENDIF COMVERSION}
-  FInputItems.Free;
+  FreeAndNil(FInputItems);
   inherited Destroy;
 end;
 
@@ -10839,9 +10839,9 @@ destructor TJVCSGetProjectInformation.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -11060,9 +11060,9 @@ destructor TJVCSGetProjectList.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -11265,9 +11265,9 @@ destructor TJVCSGetVersionList.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -11526,9 +11526,9 @@ destructor TJVCSGetRevisionList.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -11780,9 +11780,9 @@ destructor TJVCSGetLatestRevisions.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -12030,9 +12030,9 @@ destructor TJVCSGetVersionRevision.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -12290,9 +12290,9 @@ destructor TJVCSGetRollbackRevisions.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -12538,9 +12538,9 @@ destructor TJVCSGetLockedModules.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -12802,14 +12802,14 @@ destructor TJVCSRenameProject.Destroy;
 begin
   ClearInputItems;
   {$IFDEF COMVERSION}
-  FInterfaceInputItems.Free;
+  FreeAndNil(FInterfaceInputItems);
   {$ENDIF COMVERSION}
-  FInputItems.Free;
+  FreeAndNil(FInputItems);
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -13224,9 +13224,9 @@ destructor TJVCSGetProjectGroupInformation.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -13741,9 +13741,9 @@ destructor TJVCSGetModulesLike.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -13911,9 +13911,9 @@ destructor TJVCSGetRevisionListByName.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -14164,9 +14164,9 @@ destructor TJVCSGetRevisionListById.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -14427,9 +14427,9 @@ destructor TJVCSGetRevisionListByVersion.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -14685,9 +14685,9 @@ destructor TJVCSGetRevisionStatus.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -15065,9 +15065,9 @@ destructor TJVCSGetBlobStatus.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -15285,9 +15285,9 @@ destructor TJVCSGetModuleHistory.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -15589,9 +15589,9 @@ end;
 destructor TJVCSGetSingleBlob.Destroy;
 begin
   {$IFDEF COMVERSION}
-  FModuleBinaryStreamAdapter.Free;
+  FreeAndNil(FModuleBinaryStreamAdapter);
   {$ENDIF COMVERSION}
-  FModuleBinary.Free;
+  FreeAndNil(FModuleBinary);
   inherited Destroy;
 end;
 
@@ -15746,9 +15746,9 @@ destructor TJVCSGetSharedModules.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -15900,9 +15900,9 @@ destructor TJVCSAddNewModule.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -16131,9 +16131,9 @@ destructor TJVCSRemoveModule.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -16353,9 +16353,9 @@ destructor TJVCSRemoveRevision.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -16575,9 +16575,9 @@ destructor TJVCSRemoveVersion.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -16797,9 +16797,9 @@ destructor TJVCSMoveModule.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -17034,9 +17034,9 @@ destructor TJVCSGetCheckoutModule.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -17074,7 +17074,7 @@ begin
                 ModuleBinary.CopyFrom(TJVCSGetCheckoutModule(Reference).OutputItems[I].ModuleBinary, 0);
               ModuleBinary.Seek(0, soFromBeginning);
             except
-              ModuleBinary.Free;
+              FreeAndNil(ModuleBinary);
               raise;
             end;
           end;
@@ -17166,7 +17166,7 @@ end;
 
 destructor TJVCSGetCheckoutModuleOutputItem.Destroy;
 begin
-  FModuleBinaryStreamAdapter.Free;
+  FreeAndNil(FModuleBinaryStreamAdapter);
   inherited Destroy;
 end;
 
@@ -17338,9 +17338,9 @@ destructor TJVCSCheckoutOnlyModule.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -17717,9 +17717,9 @@ destructor TJVCSCheckinModule.Destroy;
 begin
   ClearInputItems;
   {$IFDEF COMVERSION}
-  FInterfaceInputItems.Free;
+  FreeAndNil(FInterfaceInputItems);
   {$ENDIF COMVERSION}
-  FInputItems.Free;
+  FreeAndNil(FInputItems);
   inherited Destroy;
 end;
 
@@ -17797,7 +17797,7 @@ begin
                 ModuleBinary.CopyFrom(TJVCSCheckinModule(Reference).InputItems[I].ModuleBinary, 0);
               ModuleBinary.Seek(0, soFromBeginning);
             except
-              ModuleBinary.Free;
+              FreeAndNil(ModuleBinary);
               raise;
             end;
             CheckinComment := TJVCSCheckinModule(Reference).InputItems[I].CheckinComment;
@@ -17851,7 +17851,7 @@ end;
 
 destructor TJVCSCheckinModuleInputItem.Destroy;
 begin
-  FModuleBinaryStreamAdapter.Free;
+  FreeAndNil(FModuleBinaryStreamAdapter);
   inherited Destroy;
 end;
 
@@ -17960,7 +17960,7 @@ begin
     CopyFromIJVCSStream(ModuleBinaryStream, AModuleBinary);
     Result := AddInputItem(AProjectID, AUserID, AModuleID, ALabelID, AOldRevisionID, AModuleVersion, AModuleRevision, AModuleOriginalTime, AModuleOriginalSize, AModuleOriginalCRC, AModuleCompressedSize, AModuleExtension, ModuleBinaryStream, ACheckinComment, AIDEVersion, AModuleName, AFamilyID);
   finally
-    ModuleBinaryStream.Free;
+    FreeAndNil(ModuleBinaryStream);
   end;
 end;
 
@@ -18378,9 +18378,9 @@ destructor TJVCSReportProjectState.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -18686,9 +18686,9 @@ destructor TJVCSReportAllProjects.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -18930,9 +18930,9 @@ destructor TJVCSReportProjectBugs.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -19187,9 +19187,9 @@ destructor TJVCSReportMilestones.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -19388,9 +19388,9 @@ destructor TJVCSGetBugs.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -19632,9 +19632,9 @@ destructor TJVCSGetBugsByProject.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -19828,9 +19828,9 @@ destructor TJVCSGetBugsByModule.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -20021,9 +20021,9 @@ destructor TJVCSGetMostSevereBugs.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -20628,9 +20628,9 @@ destructor TJVCSBugsUsedBy.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -20808,9 +20808,9 @@ destructor TJVCSGetLabels.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -20985,9 +20985,9 @@ destructor TJVCSGetLabelsByProject.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -21165,9 +21165,9 @@ destructor TJVCSGetLabelsByRevision.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -21345,9 +21345,9 @@ destructor TJVCSGetFileFamilies.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -21599,9 +21599,9 @@ destructor TJVCSGetMilestones.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -21918,9 +21918,9 @@ destructor TJVCSGetProjectMilestones.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -22247,9 +22247,9 @@ destructor TJVCSFamilyUsedBy.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -22886,9 +22886,9 @@ destructor TJVCSLabelUsedBy.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -23148,9 +23148,9 @@ destructor TJVCSGetTodoFilter.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -23332,9 +23332,9 @@ destructor TJVCSAddUpdateTodoEntries.Destroy;
 begin
   ClearInputItems;
   {$IFDEF COMVERSION}
-  FInterfaceInputItems.Free;
+  FreeAndNil(FInterfaceInputItems);
   {$ENDIF COMVERSION}
-  FInputItems.Free;
+  FreeAndNil(FInputItems);
   inherited Destroy;
 end;
 
@@ -23538,9 +23538,9 @@ destructor TJVCSRemoveTodoEntries.Destroy;
 begin
   ClearInputItems;
   {$IFDEF COMVERSION}
-  FInterfaceInputItems.Free;
+  FreeAndNil(FInterfaceInputItems);
   {$ENDIF COMVERSION}
-  FInputItems.Free;
+  FreeAndNil(FInputItems);
   inherited Destroy;
 end;
 
@@ -23683,9 +23683,9 @@ destructor TJVCSGetTodoEntries.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -23959,9 +23959,9 @@ destructor TJVCSGetLogFilter.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -24133,9 +24133,9 @@ destructor TJVCSGetLogEntries.Destroy;
 begin
   ClearOutputItems;
   {$IFDEF COMVERSION}
-  FInterfaceOutputItems.Free;
+  FreeAndNil(FInterfaceOutputItems);
   {$ENDIF COMVERSION}
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -24584,9 +24584,9 @@ destructor TJVCSAddLogEntries.Destroy;
 begin
   ClearInputItems;
   {$IFDEF COMVERSION}
-  FInterfaceInputItems.Free;
+  FreeAndNil(FInterfaceInputItems);
   {$ENDIF COMVERSION}
-  FInputItems.Free;
+  FreeAndNil(FInputItems);
   inherited Destroy;
 end;
 

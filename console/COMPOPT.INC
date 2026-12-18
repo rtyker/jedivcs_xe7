@@ -21,6 +21,7 @@
   {$APPTYPE CONSOLE}
 
   {$DEFINE JVCSCONSOLECLIENT}
+  {$DEFINE NOFORMS}       (* console: no VCL forms *)
 
   {$DEFINE BETA}           (* beta version *)
   {.$DEFINE DEBUG}          (* basic debug informations *)

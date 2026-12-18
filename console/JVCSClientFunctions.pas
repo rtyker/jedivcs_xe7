@@ -41,33 +41,14 @@ implementation
 uses
   Registry, JVCSClientConsts, Checksum, TZHandling, JclStrings, JclFileUtils;
 
+var
+  FAlwaysWritableFileTypesCache: string = '';
+  FCacheLoaded: Boolean = False;
+
 // -----------------------------------------------------------------------------
 function FileSetReadOnlyAttribute(const AFileName: string; ASetReadOnly: Boolean): Boolean;
-{$IFNDEF DELPHI6_UP}
-var
-  FAttr, FNewAttr: Integer;
-{$ENDIF ~DELPHI6_UP}
 begin
-  {$IFDEF DELPHI6_UP}
   Result := SysUtils.FileSetReadOnly(AFileName, ASetReadOnly);
-  {$ELSE}
-  FAttr := FileGetAttr(AFileName);
-  if FAttr <> -1 then
-  begin
-    FNewAttr := FAttr;
-    if ASetReadOnly then
-      FNewAttr := FNewAttr or faReadOnly
-    else
-    if FAttr and faReadOnly = faReadOnly then
-      FNewAttr := FNewAttr - faReadOnly;
-    if FAttr <> FNewAttr then
-      Result := FileSetAttr(AFileName, FNewAttr) = 0
-    else
-      Result := True;
-  end
-  else
-    Result := False;
-  {$ENDIF DELPHI6_UP}
 end;
 
 // -----------------------------------------------------------------------------
@@ -86,7 +67,7 @@ begin
     begin
       if Drv[Length(Drv)] <> '\' then
         Drv := Drv + '\';
-      if Windows.GetVolumeInformation(PChar(Drv), nil, 0, nil, MaximumComponentLength, FileSystemFlags, FileSystem, SizeOf(FileSystem)) then
+      if Windows.GetVolumeInformation(PChar(Drv), nil, 0, nil, MaximumComponentLength, FileSystemFlags, FileSystem, Length(FileSystem)) then
       begin
         Buf := StrPas(FileSystem);
         if SameText(Buf, 'NTFS') or SameText(Buf, 'HPFS') or SameText(Buf, 'OWFS') then
@@ -212,13 +193,18 @@ var
   sErr: string;
 begin
 //THu  Result := (FileCRC(FileName) <> RefCRC);
-  LocalCRC := 0;
-  Result := False;
-  try
-    LocalCRC := CRCInt(FileName, sErr);
+  // CRCInt does not raise: a failure comes back in sErr and CRC 0.
+  // A file that cannot be read cannot be proven equal, so it counts as dirty.
+  LocalCRC := CRCInt(FileName, sErr);
+  if sErr <> '' then
+  begin
+    {$IFDEF DEBUG}
+    OutputDebugString(PChar('IsFileDirtyCRC error for ' + FileName + ': ' + sErr));
+    {$ENDIF DEBUG}
+    Result := True;
+  end
+  else
     Result := LocalCRC <> RefCRC;
-  except
-  end;
 end;
 
 function GetAgeStr(ADateTime: TDateTime): string;
@@ -435,7 +421,7 @@ var
 begin
   SetString ( Result
             , ModName
-            , Windows.GetModuleFileName(HInstance, ModName, SizeOf(ModName))
+            , Windows.GetModuleFileName(HInstance, ModName, Length(ModName))
             );
 end;
 
@@ -484,7 +470,7 @@ begin
   try
     Result := not IsTextStream(S);
   finally
-    S.Free;
+    FreeAndNil(S);
   end;
 end;
 
@@ -643,7 +629,7 @@ begin
         Result := True;
       end;
     finally
-      SourceFiles.Free;
+      FreeAndNil(SourceFiles);
     end;
   end;
 end;
@@ -664,8 +650,15 @@ function GetAlwaysWritableFileTypes : String;
 var
   sBaseRegistryKey: string;
 begin
+  // Return cached value if already loaded
+  if FCacheLoaded then
+  begin
+    Result := FAlwaysWritableFileTypesCache;
+    Exit;
+  end;
+
   // Defaults
-  result := dfNotReadOnly;
+  Result := dfNotReadOnly;
   sBaseRegistryKey := '';
 
   // get JEDIVCS base key
@@ -697,7 +690,7 @@ begin
         begin
           if ValueExists('Writeable Files') then
           begin
-            result := ReadString('Writeable Files');
+            Result := ReadString('Writeable Files');
           end;
           CloseKey;
         end;
@@ -706,5 +699,9 @@ begin
       end; // try finally
     end; // with Reg do begin
   end;
+
+  // Cache the result
+  FAlwaysWritableFileTypesCache := Result;
+  FCacheLoaded := True;
 end;
 end.

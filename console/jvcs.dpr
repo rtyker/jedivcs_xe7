@@ -131,22 +131,17 @@ program jvcs;
 
 {$APPTYPE CONSOLE}
 
-{$IFDEF FPC}
-  {$MODE Delphi}
-{$ENDIF}
-
 {$I jedi.inc}
 {$I COMPOPT.INC}
 
-{$IFDEF DELPHI6_UP}
-  {$WARN SYMBOL_PLATFORM OFF}
-{$ENDIF DELPHI6_UP}
+{$WARN SYMBOL_PLATFORM OFF}
 
 uses
     Windows
   , SysUtils
   , Classes
   , TZHandling
+  , ConsoleText
   , JclFileUtils
   , Registry
   , Checksum
@@ -210,6 +205,8 @@ resourcestring
   SUserNotFound = 'User ''%s'' not found';
   SCheckedOut = ' (Checkout)';
   SLabelNotFound = 'Label ''%s'' not found';
+  SLabelNotCreated = 'Label ''%s'' could not be created';
+  SCompressFailed = 'Cannot compress file ''%s'' for checkin';
   SRevisionNotFound = 'Required revision %d.%d does not exist for ''%s''';
 
 const
@@ -320,7 +317,7 @@ begin
       end;
     end;
   finally
-    Lines.Free;
+    FreeAndNil(Lines);
   end;
 end;
 
@@ -348,14 +345,9 @@ function CmdProcUndoCheckout(const Line: string; var ExtExitCode: Integer): Bool
 function CmdProcLabelProject(const Line: string; var ExtExitCode: Integer): Boolean; forward;
 function CmdProcGetModule(const Line: string; var ExtExitCode: Integer): Boolean; forward; //thu05.07.05
 
-function FmtStamp(DateTime: TDateTime): string; forward;
-function GetParamStr(P: PChar; var Param: string): PChar; forward;
 function HowIsFileDirty(const FileName: string; RefStamp: TDateTime): string; forward;
 //--- replaced with function in JVCSClientFunctions function IsFileTypeAlwaysWritable(const FileExt: string): Boolean; forward;
-function LineParamCount(const Line: string): Integer; forward;
-function LineParamStr(const Line: string; Index: Integer): string; forward;
 procedure ListModule(ProjectID, ModuleID: Integer); forward;
-function PadR(const S: string; Length: Integer; Ch: Char = ' '): string; forward;
 procedure ProcessLine(const Line: string); forward;
 function Prompt(const Text: string; const Options: array of TPromptOption): Integer; forward;
 function ReadPassword: string; forward;
@@ -368,17 +360,14 @@ procedure ShowCommand(Index: Integer); forward;
 procedure ShowCommands; forward;
 procedure ShowLog(JVCSClientObject: TJVCSClientObject); forward;
 procedure ShowUsage; forward;
-function StrAlign(const S: string; Width: Integer; PadChar: Char = ' '): string; forward;
-function TrimLines(const Text: string; Chars: Integer): string; forward;
 
 type
   TCommandProc = function (const Line: string; var ExtExitCode: Integer): Boolean;
-  TExecProc = procedure;
   TCommand = record
-    Name: PChar;
-    Syntax: PChar;
-    HelpText: PChar;
-    Proc: Pointer; // TCommandProc
+    Name: string;
+    Syntax: string;
+    HelpText: string;
+    Proc: TCommandProc;
   end;
   TSyncResult = (srSynced, srUpToDate);
   { ESasse 29.02.2004
@@ -388,66 +377,62 @@ type
   }
 
 const
-  {$IFNDEF DELPHI6_UP}
-  sLineBreak = #13#10;
-  {$ENDIF ~DELPHI6_UP}
-
   Commands: array [0.. {$IFDEF BRANCHING} 15 {$ELSE} 14 {$ENDIF}] of TCommand = (
 
     (
       Name: 'openproject';
       Syntax: 'openproject <project_name> | <project_id>';
       HelpText: 'Opens a project for further processing, usefull if working with input files.';
-      Proc: @CmdProcOpenProject),
+      Proc: CmdProcOpenProject),
     (
       Name: 'checkin';
       Syntax: 'checkin <module_name> | <module_id> [<comment>]';
       HelpText: 'Check in the specified module. A project containing the module is assumed to be already open.';
-      Proc: @CmdProcCheckinModule),
+      Proc: CmdProcCheckinModule),
 
     (
       Name: 'checkout';
       Syntax: 'checkout <module_name> | <module_id>';
       HelpText: 'Check out the specified module. A project containing the module is assumed to be already open.';
-      Proc: @CmdProcCheckoutModule),
+      Proc: CmdProcCheckoutModule),
 
     (
       Name: 'exit';
       Syntax: 'exit';
       HelpText: 'Exit the interactive session.';
-      Proc: @CmdProcExit),
+      Proc: CmdProcExit),
 
     (
       Name: 'quit';
       Syntax: 'quit';
       HelpText: 'Exit the interactive session.';
-      Proc: @CmdProcExit),
+      Proc: CmdProcExit),
 
     (
       Name: 'help';
       Syntax: 'help [<command>]';
       HelpText: 'Display help for given <command>, or list of available commands.';
-      Proc: @CmdProcHelp),
+      Proc: CmdProcHelp),
 
     (
       Name: 'input';
       Syntax: 'input <file_name>';
       HelpText: 'Execute commands from the specified external file.';
-      Proc: @CmdProcInput),
+      Proc: CmdProcInput),
 
     {$IFDEF BRANCHING}
     (
       Name: 'listbranches';
       Syntax: 'listbranches';
       HelpText: 'List all branches in the archive.';
-      Proc: @CmdProcListBranches),
+      Proc: CmdProcListBranches),
     {$ENDIF BRANCHING}
 
     (
       Name: 'listlocks';
       Syntax: 'listlocks [<user_name> | all_users ]';
       HelpText: 'List modules locked by <user_name> or all users. Default is current user.';
-      Proc: @CmdProcListLocks),
+      Proc: CmdProcListLocks),
 
     (
       Name: 'listproject';
@@ -457,13 +442,13 @@ const
         'If includehidden is given as parameter, also hidden modules are synchronized, '+ sLineBreak +  //thu 30.10.2003
         'default is no synchronizing hidden modules.' //thu 30.10.2003
       ;
-      Proc: @CmdProcListProject),
+      Proc: CmdProcListProject),
 
     (
       Name: 'listprojects';
       Syntax: 'listprojects';
       HelpText: 'List all projects in the archive.';
-      Proc: @CmdProcListProjects),
+      Proc: CmdProcListProjects),
 
     (
       Name: 'syncproject';
@@ -483,7 +468,7 @@ const
         'by the application when no modules were synchronized. If label is given as parameter, ' + sLineBreak +
         'the project will be restored to the labeled state. If label contains spaces, enclose with double quotes.'
         ;
-      Proc: @CmdProcSyncProject),
+      Proc: CmdProcSyncProject),
 
     (
       Name: 'syncprojectgroup';
@@ -504,20 +489,20 @@ const
         'By default nothing is done for hidden modules. If extexitcode is given, a special exit code (3) will be returned ' + sLineBreak +
         'by the application when no modules were synchronized. If label is given as parameter, ' + sLineBreak +
         'the project will be restored to the labeled state. If label contains spaces, enclose with double quotes.';
-      Proc: @CmdProcSyncProjectGroup),
+      Proc: CmdProcSyncProjectGroup),
 
     (
       Name: 'labelproject';
       Syntax: 'labelproject <project_name> | <project_id> <"label"> [crossref]';
       HelpText: 'Stamp project with given label.' + sLineBreak +
         'Label will be created, if not existing, if label contains spaces, enclose with double quotes.';
-      Proc: @CmdProcLabelProject),
+      Proc: CmdProcLabelProject),
 
     (
       Name: 'undocheckout';
       Syntax: 'undocheckout <module_name> | <module_id> [noprompt]';
       HelpText: 'Undo checkout of the specified module. A project containing the module is assumed to be already open.';
-      Proc: @CmdProcUndoCheckout),
+      Proc: CmdProcUndoCheckout),
 
 
     (
@@ -528,7 +513,7 @@ const
         'dest parameter allows to get the revision to a different folder as stored in the VCS. If this parameter is omitted,' + sLineBreak +
         'getmodule saves the revision of the module to the folder stored in the VCS.' + sLineBreak +
         'Optional parameter noprompt will create directories and overwrite file without questions.';
-      Proc: @CmdProcGetModule)
+      Proc: CmdProcGetModule)
 
 );
 
@@ -614,7 +599,7 @@ begin
       end;
 
     finally
-      slFamilyExtensions.Free;
+      FreeAndNil(slFamilyExtensions);
     end;
   end;
 end;
@@ -704,7 +689,7 @@ begin
         Exit
       else
       begin
-        CommandLine := StrPos(CmdLine, Commands[Index].Name);
+        CommandLine := RawCommandLineFrom(string(CmdLine), I);
         Break;
       end;
     end;
@@ -736,7 +721,7 @@ begin
           raise Exception.Create(GetModuleName.ErrorMessage);
       end;
     finally
-      GetModuleName.Free;
+      FreeAndNil(GetModuleName);
     end;
   end
   else
@@ -755,7 +740,7 @@ begin
           raise Exception.Create(GetModuleId.ErrorMessage);
       end;
     finally
-      GetModuleId.Free;
+      FreeAndNil(GetModuleId);
     end;
   end;
 end;
@@ -776,7 +761,7 @@ begin
         raise Exception.CreateFmt(SProjectIDNotFound, [ProjectID]);
       ProjectName := GetProjectInformation.OutputItems[0].ProjectName;
     finally
-      GetProjectInformation.Free;
+      FreeAndNil(GetProjectInformation);
     end;
   end;
 
@@ -788,12 +773,11 @@ begin
     if GetProjectId.ProjectID = 0 then
       raise Exception.CreateFmt(SProjectNotFound, [ProjectName]);
     ProjectID := GetProjectId.ProjectID;
+    if GetProjectId.ProjectDeleted then
+      raise Exception.CreateFmt(SProjectDeleted, [ProjectID, ProjectName]);
   finally
-    GetProjectId.Free;
+    FreeAndNil(GetProjectId);
   end;
-
-  if GetProjectId.ProjectDeleted then
-    raise Exception.CreateFmt(SProjectDeleted, [ProjectID, ProjectName]);
 end;
 
 procedure CheckRequiredLibs;
@@ -827,7 +811,7 @@ begin
         Break;
       end;
   finally
-    GetLabels.Free;
+    FreeAndNil(GetLabels);
   end;
   if Result = 0 then
     raise Exception.CreateFmt(SLabelNotFound, [ALabel]);
@@ -933,7 +917,7 @@ begin
             LatestRevision.Hidden := Hidden;
           end;
       finally
-        GetRevisionListById.Free;
+        FreeAndNil(GetRevisionListById);
       end;
       {  //thu 30.10.2003 #1159
       // make sure the module is locked by the current user
@@ -978,7 +962,7 @@ begin
           FamilyID := GetFamilyExtensions.FamilyID;
           FamilyExtensions := GetFamilyExtensions.FamilyExtensions;
         finally
-          GetFamilyExtensions.Free;
+          FreeAndNil(GetFamilyExtensions);
         end;
 
         ZipFiles := TStringList.Create;
@@ -990,8 +974,11 @@ begin
                                               , RevisionExtension
                                               );
               if JVCSCompressFile(ModuleFileName, ZipFileName) then
+                ZipFiles.Add(ZipFileName)
+              else
               begin
-                ZipFiles.Add(ZipFileName);
+                DeleteFile(PChar(ZipFileName));
+                raise Exception.CreateFmt(SCompressFailed, [ModuleFileName]);
               end;
             end;
           CheckinModule := TJVCSCheckinModule.Create(nil);
@@ -1032,7 +1019,7 @@ begin
                                             , FamilyID
                                             );
                 finally
-                  ModuleFileStream.Free;
+                  FreeAndNil(ModuleFileStream);
                 end;
               end;
             Connection.SendRequest(CheckinModule);
@@ -1044,15 +1031,15 @@ begin
 
             ShowLog(CheckinModule);
           finally
-            CheckinModule.Free;
+            FreeAndNil(CheckinModule);
           end;
         finally
           for I := 0 to ZipFiles.Count - 1 do
             DeleteFile(PChar(ZipFiles[I]));
-          ZipFiles.Free;
+          FreeAndNil(ZipFiles);
         end;
       finally
-        GetRevisionStatus.Free;
+        FreeAndNil(GetRevisionStatus);
       end;
 
       ListModule(ProjectID, ModuleID);
@@ -1185,7 +1172,7 @@ begin
           if WantedRevision.RevisionID = 0 then
             raise Exception.CreateFmt(SRevisionNotFound, [nWantVer, nWantRev, ModuleName]);
       finally
-        GetRevisionListById.Free;
+        FreeAndNil(GetRevisionListById);
       end;
 
       // Check if revision is checked out by logged on user
@@ -1206,7 +1193,7 @@ begin
           end;
           if bCheckedOutByMe then;
       finally
-        GetRevisionStatus.Free;
+        FreeAndNil(GetRevisionStatus);
       end;
 
       // If found we have WantedRevision filled, get revision blob
@@ -1287,13 +1274,14 @@ begin
             end;
           end;
       finally
-        GetCheckoutModule.Free;
+        FreeAndNil(GetCheckoutModule);
       end;
 
       Result := True;
     finally
       ModuleID := -1;
       ModuleName := '';
+      SyncNoPrompt := False;
     end;
   end;
 end;
@@ -1451,7 +1439,7 @@ begin
                     end;
                   end;
               finally
-                GetCheckoutModule.Free;
+                FreeAndNil(GetCheckoutModule);
               end;
               Break;
             end
@@ -1483,7 +1471,7 @@ begin
                     FileSetReadOnlyAttribute(S, False);
                   end;
               finally
-                CheckoutOnlyModule.Free;
+                FreeAndNil(CheckoutOnlyModule);
               end;
             end;
           end;
@@ -1495,7 +1483,7 @@ begin
         Writeln;
         Result := True;
       finally
-        GetLatestRevisions.Free;
+        FreeAndNil(GetLatestRevisions);
       end;
     finally
       ModuleID := -1;
@@ -1574,7 +1562,7 @@ begin
         end;
         Result := True;
     finally
-      Lines.Free;
+      FreeAndNil(Lines);
     end;
   end;
 end;
@@ -1639,8 +1627,8 @@ begin
         end;
       Writeln;
     finally
-      GetBranchList.Free;
-      GetUsers.Free;
+      FreeAndNil(GetBranchList);
+      FreeAndNil(GetUsers);
     end;
     Result := True;
   end;
@@ -1679,7 +1667,7 @@ begin
             Break;
           end;
       finally
-        GetUsers.Free;
+        FreeAndNil(GetUsers);
       end;
       if UserID = -1 then
         raise Exception.CreateFmt(SUserNotFound, [UserName]);
@@ -1726,7 +1714,7 @@ begin
     Writeln;
     Result := True;
   finally
-    GetLockedModules.Free;
+    FreeAndNil(GetLockedModules);
   end;
 end;
 
@@ -1759,7 +1747,9 @@ begin
   S := LineParamStr(Line, 2);
   ProjectID := StrToIntDef(S, -1);
   if ProjectID = -1 then
-    ProjectName := S;
+    ProjectName := S
+  else
+    ProjectName := ''; // by id: do not keep the name of a previously opened project
 
   bParamOk := True;
   for ii := 3 to Count do
@@ -1839,17 +1829,17 @@ begin
                       begin
                         if (bDiffOnly) then
                         begin
-                          if ((FileExists(ModuleFileName)) and (not IsFileDirty(ModuleFileName, RevisionTimestamp))) then Break
+                          if ((FileExists(ModuleFileName)) and (not IsFileDirty(ModuleFileName, RevisionTimestamp))) then Continue
                         end
                         else
                         if (bNewOnly) then
                         begin
-                          if ((FileExists(ModuleFileName)) and (not (HowIsFileDirty(ModuleFileName, RevisionTimestamp) = 'N'))) then Break
+                          if ((FileExists(ModuleFileName)) and (not (HowIsFileDirty(ModuleFileName, RevisionTimestamp) = 'N'))) then Continue
                         end
                         else
                         if (bOldOnly) then
                         begin
-                          if ((FileExists(ModuleFileName)) and (not (HowIsFileDirty(ModuleFileName, RevisionTimestamp) = 'O'))) then Break
+                          if ((FileExists(ModuleFileName)) and (not (HowIsFileDirty(ModuleFileName, RevisionTimestamp) = 'O'))) then Continue
                         end;
                       end;
                     if J mod LinesPerPage = 0 then
@@ -1887,11 +1877,18 @@ begin
                     Write(StrAlign(ExtractFilePath(ModuleFileName), 50), ' ');
                     Write(StrAlign(ExtractFileName(ModuleFileName), 30), ' ');
                     Write(StrAlign(Format('%d.%d', [Version, Revision]), 7), ' ');
-                    with GetVersionList.OutputItems[VersionListIndex] do
+                    if VersionListIndex >= 0 then
+                      with GetVersionList.OutputItems[VersionListIndex] do
+                      begin
+                        Write(StrAlign(IndicatorStrings[CheckedOut], 3), ' ');
+                        Write(StrAlign(Owner, 20), ' ');
+                        Write(StrAlign(IndicatorStrings[Hidden], 3), ' ');
+                      end
+                    else
                     begin
-                      Write(StrAlign(IndicatorStrings[CheckedOut], 3), ' ');
-                      Write(StrAlign(Owner, 20), ' ');
-                      Write(StrAlign(IndicatorStrings[Hidden], 3), ' ');
+                      Write(StrAlign('', 3), ' ');
+                      Write(StrAlign('', 20), ' ');
+                      Write(StrAlign('', 3), ' ');
                     end;
                     if FileExists(ModuleFileName) then
                     begin
@@ -1913,10 +1910,10 @@ begin
           Writeln;
           Result := True;
         finally
-          GetLatestRevisions.Free;
+          FreeAndNil(GetLatestRevisions);
         end;
       finally
-        GetVersionList.Free;
+        FreeAndNil(GetVersionList);
       end;
     finally
       ProjectID := -1;
@@ -1971,7 +1968,7 @@ begin
         end;
       Writeln;
     finally
-      GetProjectInformation.Free;
+      FreeAndNil(GetProjectInformation);
     end;
     Result := True;
   end;
@@ -2248,8 +2245,9 @@ begin
                       else
                       begin
                         OverwriteFileOK := False;
+                        sTmp := sFile;
                         if AllowWrite then
-                         sTmp := sFile + SCheckedOut ;
+                          sTmp := sFile + SCheckedOut;
                         case Prompt(Format(SOverwriteFile, [sTmp]), OptionsYesNoAllBreak) of
                           0:
                             OverwriteFileOK := True;
@@ -2325,18 +2323,18 @@ begin
           else
             Result := srUpToDate;
         finally
-          GetCheckoutModule.Free;
+          FreeAndNil(GetCheckoutModule);
         end;
       finally
-        GetLatestRevisions.Free;
+        FreeAndNil(GetLatestRevisions);
       end;
     finally
-      GetVersionList.Free;
+      FreeAndNil(GetVersionList);
     end;
   finally
     ProjectID := -1;
     ProjectName := '';
-    CheckedOutByMeModuleList.Free;
+    FreeAndNil(CheckedOutByMeModuleList);
   end;
 end;
 
@@ -2362,7 +2360,7 @@ begin
       end;
       Result := True;
     finally
-      GetProjectReferences.Free;
+      FreeAndNil(GetProjectReferences);
     end;
   end;
 end;
@@ -2398,7 +2396,9 @@ begin
   S := LineParamStr(Line, 2);
   ProjectID := StrToIntDef(S, -1);
   if ProjectID = -1 then
-    ProjectName := S;
+    ProjectName := S
+  else
+    ProjectName := ''; // by id: do not keep the name of a previously opened project
 
   bParamOk := True;
   for ii := 3 to Count do
@@ -2479,7 +2479,7 @@ begin
       if bExtExitCode and bAllUpToDate then
         ExtExitCode := ExitCodeAllUpToDate;
     finally
-      slProjectIdList.Free;
+      FreeAndNil(slProjectIdList);
     end;
   finally
     ProjectID := -1;
@@ -2601,7 +2601,7 @@ begin
     if AnsiCompareText(S, 'crc') = 0 then
       bUseCRC := True
     else
-    if AnsiCompareText(S, 'readonly') = 0 then
+    if (AnsiCompareText(S, 'RO') = 0) or (AnsiCompareText(S, 'readonly') = 0) then
       bChangeROAttrib := True
     else
     if AnsiCompareText(S, 'crossref') = 0 then
@@ -2664,7 +2664,7 @@ begin
                 if Projects.IndexOf(Pointer(StrToInt(slProjectIdList[I]))) = -1 then
                   Projects.Add(Pointer(StrToInt(slProjectIdList[I])));
             finally
-              slProjectIdList.Free;
+              FreeAndNil(slProjectIdList);
             end;
           end;
 
@@ -2687,13 +2687,13 @@ begin
             ExtExitCode := ExitCodeAllUpToDate;
         end;
       finally
-        Projects.Free;
+        FreeAndNil(Projects);
       end;
 
       Writeln;
       Result := True;
     finally
-      GetProjectGroupInformation.Free;
+      FreeAndNil(GetProjectGroupInformation);
     end;
   finally
     SyncNoPrompt := False;
@@ -2773,10 +2773,10 @@ begin
       end;
       Result := True;
     finally
-      GetLatestRevisions.Free;
+      FreeAndNil(GetLatestRevisions);
     end;
   finally
-    AddRemoveRevisionLabel.Free;
+    FreeAndNil(AddRemoveRevisionLabel);
   end;
 end;
 
@@ -2789,6 +2789,7 @@ var
   GetLabels: TJVCSGetLabels;
   AddUpdateLabel: TJVCSAddUpdateLabel;
   slProjectIdList: TStringList;
+  LabelAttempts: Integer;
 begin
   Result := False;
   nLabelId := -1;
@@ -2801,7 +2802,9 @@ begin
   S := LineParamStr(Line, 2);
   ProjectID := StrToIntDef(S, -1);
   if ProjectID = -1 then
-    ProjectName := S;
+    ProjectName := S
+  else
+    ProjectName := ''; // by id: do not keep the name of a previously opened project
   CheckOpenProject;
 
   if Count > 2 then //for further enhancement
@@ -2823,7 +2826,11 @@ begin
 
   // Don't try-expect inside without changing repeat-until
   // otherwise endless loop possible
+  LabelAttempts := 0;
   repeat
+    Inc(LabelAttempts);
+    if LabelAttempts > 3 then
+      raise Exception.CreateFmt(SLabelNotCreated, [LabelParamName]);
     // now we should have (projectId | projectName) and LabelName, so lets start
     GetLabels := TJVCSGetLabels.Create(nil);
     try
@@ -2841,7 +2848,7 @@ begin
         end;
       end;
     finally
-      GetLabels.Free;
+      FreeAndNil(GetLabels);
     end;
 
     // IF label not exists => have to add label first
@@ -2857,7 +2864,7 @@ begin
         Write(StrAlign(LabelParamName,         30), ' ');
         Write(StrAlign(AddUpdateLabel.Description,         80), ' ');
       finally
-        AddUpdateLabel.Free;
+        FreeAndNil(AddUpdateLabel);
       end;
     end;
   until nLabelId <> -1;
@@ -2891,7 +2898,7 @@ begin
       end;
       Result := True;
     finally
-      slProjectIdList.Free;
+      FreeAndNil(slProjectIdList);
     end;
   end;
 end;
@@ -2935,7 +2942,7 @@ begin
         Connection.SendRequest(UndoCheckoutModule);
         ShowLog(UndoCheckoutModule);
       finally
-        UndoCheckoutModule.Free;
+        FreeAndNil(UndoCheckoutModule);
       end;
 
       GetLatestRevisions := TJVCSGetLatestRevisions.Create(nil);
@@ -3032,7 +3039,7 @@ begin
                     end;
                   end;
               finally
-                GetCheckoutModule.Free;
+                FreeAndNil(GetCheckoutModule);
               end;
               Break;
             end;
@@ -3060,7 +3067,7 @@ begin
         Writeln;
         Result := True;
       finally
-        GetLatestRevisions.Free;
+        FreeAndNil(GetLatestRevisions);
       end;
     finally
       ModuleID := -1;
@@ -3072,84 +3079,6 @@ end;
 
 
 //@@@ thu put above new cmd's
-
-function FmtStamp(DateTime: TDateTime): string;
-begin
-  Result := FormatDateTime('dd.mm.yyyy hh:nn:ss', DateTime);
-end;
-
-// GetParamStr copied from System (not exposed in interface section)
-function GetParamStr(P: PChar; var Param: string): PChar;
-var
-  I, Len: Integer;
-  Start, S, Q: PChar;
-begin
-  while True do
-  begin
-    while (P[0] <> #0) and (P[0] <= ' ') do
-      P := CharNext(P);
-    if (P[0] = '"') and (P[1] = '"') then Inc(P, 2) else Break;
-  end;
-  Len := 0;
-  Start := P;
-  while P[0] > ' ' do
-  begin
-    if P[0] = '"' then
-    begin
-      P := CharNext(P);
-      while (P[0] <> #0) and (P[0] <> '"') do
-      begin
-        Q := CharNext(P);
-        Inc(Len, Q - P);
-        P := Q;
-      end;
-      if P[0] <> #0 then
-        P := CharNext(P);
-    end
-    else
-    begin
-      Q := CharNext(P);
-      Inc(Len, Q - P);
-      P := Q;
-    end;
-  end;
-
-  SetLength(Param, Len);
-
-  P := Start;
-  S := Pointer(Param);
-  I := 0;
-  while P[0] > ' ' do
-  begin
-    if P[0] = '"' then
-    begin
-      P := CharNext(P);
-      while (P[0] <> #0) and (P[0] <> '"') do
-      begin
-        Q := CharNext(P);
-        while P < Q do
-        begin
-          S[I] := P^;
-          Inc(P);
-          Inc(I);
-        end;
-      end;
-      if P[0] <> #0 then P := CharNext(P);
-    end
-    else
-    begin
-      Q := CharNext(P);
-      while P < Q do
-      begin
-        S[I] := P^;
-        Inc(P);
-        Inc(I);
-      end;
-    end;
-  end;
-
-  Result := P;
-end;
 
 function HowIsFileDirty(const FileName: string; RefStamp: TDateTime): string;
 begin
@@ -3191,43 +3120,6 @@ begin
 end;
 *)
 
-// similar to System.ParamCount except it takes Line parameter instead of command line
-// there is no parameter with index 0
-function LineParamCount(const Line: string): Integer;
-var
-  P: PChar;
-  S: string;
-begin
-  Result := 0;
-  P := PChar(Line);
-  while True do
-  begin
-    P := GetParamStr(P, S);
-    if S = '' then
-      Break;
-    Inc(Result);
-  end;
-end;
-
-// similar to System.ParamStr except it takes Line parameter instead of command line
-function LineParamStr(const Line: string; Index: Integer): string;
-var
-  P: PChar;
-begin
-  Result := '';
-  if Index > 0 then // LineParamStr(0) doesn't make sense
-  begin
-    P := PChar(Line);
-    while True do
-    begin
-      P := GetParamStr(P, Result);
-      Dec(Index);
-      if (Index = 0) or (Result = '') then
-        Break;
-    end;
-  end;
-end;
-
 procedure ListModule(ProjectID, ModuleID: Integer);
 var
   LatestRevision: TGetRevisionListByIdOutputItem;
@@ -3268,7 +3160,7 @@ begin
         LatestRevision.Hidden := Hidden;
       end;
   finally
-    GetRevisionListById.Free;
+    FreeAndNil(GetRevisionListById);
   end;
   GetRevisionStatus := TJVCSGetRevisionStatus.Create(nil);
   try
@@ -3328,14 +3220,8 @@ begin
         Writeln;
       end;
   finally
-    GetRevisionStatus.Free;
+    FreeAndNil(GetRevisionStatus);
   end;
-end;
-
-function PadR(const S: string; Length: Integer; Ch: Char = ' '): string;
-begin
-  Result := StringOfChar(Ch, Length);
-  StrLCopy(PChar(Result), PChar(S), Length);
 end;
 
 procedure ProcessLine(const Line: string);
@@ -3359,7 +3245,7 @@ begin
       raise Exception.CreateFmt(SUnknownCommand, [S]);
 
     with Commands[CmdIndex] do
-      if Assigned(Proc) and not TCommandProc(Proc)(Line, ExCode) then
+      if Assigned(Proc) and not Proc(Line, ExCode) then
       begin
         Writeln;
         Writeln(Syntax);
@@ -3543,7 +3429,7 @@ begin
           Break;
         end;
     finally
-      GetBranchList.Free;
+      FreeAndNil(GetBranchList);
     end;
     if BranchID = 0 then
       raise Exception.CreateFmt('Branch ''%s'' not found', [ABranchName])
@@ -3556,7 +3442,7 @@ begin
         if not SelectBranch.BranchFound then
           raise Exception.CreateFmt('Branch ''%s'' not found', [ABranchName])
       finally
-        SelectBranch.Free;
+        FreeAndNil(SelectBranch);
       end;
     end;
   end;
@@ -3601,7 +3487,7 @@ begin
       Writeln(SBetaVersion);
       {$ENDIF BETA}
   finally
-    VersionInfo.Free;
+    FreeAndNil(VersionInfo);
   end;
 end;
 
@@ -3637,7 +3523,7 @@ begin
         Writeln(Syntax);
     Writeln;
   finally
-    SortedCommands.Free;
+    FreeAndNil(SortedCommands);
   end;
 end;
 
@@ -3658,7 +3544,7 @@ begin
     //Write(Strings.Text);
     OutputDebugString(PChar(Strings.Text));
   finally
-    Strings.Free;
+    FreeAndNil(Strings);
   end;
 {$ENDIF DEBUG}
 end;
@@ -3689,33 +3575,9 @@ begin
       with Commands[Integer(SortedCommands.Objects[I])] do
         Writeln('  -', Syntax);
   finally
-    SortedCommands.Free;
+    FreeAndNil(SortedCommands);
   end;
   Writeln;
-end;
-
-function StrAlign(const S: string; Width: Integer; PadChar: Char = ' '): string;
-begin
-  Result := StringOfChar(PadChar, Width);
-  StrLCopy(PChar(Result), PChar(S), Width);
-  if Length(S) > Width then
-    StrCopy(@Result[Width - 2], '...');
-end;
-
-function TrimLines(const Text: string; Chars: Integer): string;
-var
-  TrimPos: Integer;
-begin
-  Result := '';
-  if Text = '' then
-    Exit;
-
-  TrimPos := Pos(sLineBreak, Text);
-  if (TrimPos = 0) or (TrimPos > Chars) then
-    TrimPos := Chars;
-  Result := Copy(Text, 1, TrimPos);
-  if TrimPos < Length(Text) then
-    StrCopy(@Result[Length(Result) - 2], '...');
 end;
 
 
@@ -3821,8 +3683,12 @@ begin
       else
         ProcessLine(CommandLine);
     finally
-      Connection.Active := False;
-      Connection.Free;
+      try
+        Connection.Active := False;
+      except
+        // a failing logout must not hide the original error
+      end;
+      FreeAndNil(Connection);
     end;
 
     { ESasse

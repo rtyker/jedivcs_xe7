@@ -51,8 +51,12 @@ end;
 function CRCString(const FileName: string): string;
 var
   ErrorMsg: string;
+  CRC: Integer;
 begin
-  Result := IntToStr(CRCInt(FileName, ErrorMsg));
+  CRC := CRCInt(FileName, ErrorMsg);
+  if ErrorMsg <> '' then
+    raise EInOutError.CreateFmt('Cannot read ''%s'' to compute its CRC: %s', [FileName, ErrorMsg]);
+  Result := IntToStr(CRC);
 end;
 
 end.

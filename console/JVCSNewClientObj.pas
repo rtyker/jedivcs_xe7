@@ -449,7 +449,7 @@ end;
 
 destructor TJVCSAddUpdateProperties.Destroy;
 begin
-  FContent.Free;
+  FreeAndNil(FContent);
   inherited Destroy;
 end;
 
@@ -553,7 +553,7 @@ end;
 destructor TJVCSGetProperties.Destroy;
 begin
   ClearOutputItems;
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -588,7 +588,7 @@ begin
                 Content.CopyFrom(TJVCSGetProperties(Reference).OutputItems[I].Content, 0);
               Content.Seek(0, soFromBeginning);
             except
-              Content.Free;
+              FreeAndNil(Content);
               raise;
             end;
           end;
@@ -708,7 +708,7 @@ end;
 destructor TJVCSGetModuleRevisionProperties.Destroy;
 begin
   ClearOutputItems;
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -741,7 +741,7 @@ begin
                 Content.CopyFrom(TJVCSGetModuleRevisionProperties(Reference).OutputItems[I].Content, 0);
               Content.Seek(0, soFromBeginning);
             except
-              Content.Free;
+              FreeAndNil(Content);
               raise;
             end;
           end;
@@ -881,7 +881,7 @@ end;
 destructor TJVCSGetPropertyList.Destroy;
 begin
   ClearOutputItems;
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -1098,7 +1098,7 @@ end;
 destructor TJVCSListFiles.Destroy;
 begin
   ClearOutputItems;
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -1240,7 +1240,7 @@ end;
 destructor TJVCSSearchRevisionsByComment.Destroy;
 begin
   ClearOutputItems;
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -1398,9 +1398,9 @@ end;
 destructor TJVCSSearchModuleRevisionsByCrc.Destroy;
 begin
   ClearInputItems;
-  FInputItems.Free;
+  FreeAndNil(FInputItems);
   ClearOutputItems;
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -1555,7 +1555,7 @@ end;
 destructor TJVCSGetLabelsByModule.Destroy;
 begin
   ClearOutputItems;
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 
@@ -1660,7 +1660,7 @@ end;
 destructor TJVCSGetSupportedFunctions.Destroy;
 begin
   ClearOutputItems;
-  FOutputItems.Free;
+  FreeAndNil(FOutputItems);
   inherited Destroy;
 end;
 

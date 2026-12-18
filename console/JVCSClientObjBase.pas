@@ -3,9 +3,7 @@ unit JVCSClientObjBase;
 {$I jedi.inc}
 {$I compopt.inc}
 
-{$IFDEF DELPHI6_UP}
-  {$WARN SYMBOL_PLATFORM OFF}
-{$ENDIF DELPHI6_UP}
+{$WARN SYMBOL_PLATFORM OFF}
 
 interface
 
@@ -14,9 +12,8 @@ interface
 { TODO -oTOndrej -cBase : AVs sometimes raised in WaitForAnswer; difficult to reproduce }
 
 uses
-  System.Classes, SysUtils, Winapi.Windows    {$IFNDEF NOFORMS},
-  Vcl.Controls      {$IFNDEF DELPHI6_UP},
-  Vcl.Forms      {$ENDIF ~DELPHI6_UP}    {$ENDIF ~NOFORMS}, ApsCli, CBroker, RFormat,
+  System.Classes, SysUtils, Winapi.Windows
+  {$IFNDEF NOFORMS}, Vcl.Controls{$ENDIF ~NOFORMS}, ApsCli, CBroker, RFormat,
   JVCSTypes, VCSCommon, JclFileUtils;
 
 var
@@ -76,6 +73,7 @@ resourcestring
   SRequestFailed = 'Request ''%s'' failed: error %d %s'; // non-zero error code
   SRequestTimedOut = 'Request ''%s'' timed out';
   SDLLError = 'Cannot load library %s';
+  SNotAZipBlob = 'Received data for ''%s'' is not a zip archive';
 
 implementation
 
@@ -225,12 +223,12 @@ begin
         FSize := FS.Size;
         AbZipper.AddFromStream(sSourceFile, FS);
       finally
-        FS.Free;
+        FreeAndNil(FS);
       end;
       AbZipper.Save;
       Result := (AbZipper.Count = 1) and (AbZipper.Items[0].UncompressedSize = FSize);
     finally
-      AbZipper.Free;
+      FreeAndNil(AbZipper);
     end;
   finally
     // DeleteFile(TmpFileName);
@@ -273,7 +271,7 @@ begin
           AbZipper.AddFromStream(AFileList[I], FS);
           FileSizes.Add(Pointer(FS.Size));
         finally
-          FS.Free;
+          FreeAndNil(FS);
         end;
       end;
       AbZipper.Save;
@@ -288,10 +286,10 @@ begin
             Break;
           end;
     finally
-      FileSizes.Free;
+      FreeAndNil(FileSizes);
     end;
   finally
-    AbZipper.Free;
+    FreeAndNil(AbZipper);
   end;
 end;
 
@@ -399,11 +397,11 @@ begin
           AbUnzipToStream(AbZipArchive, AbZipItem, SS);
           Result := SS.DataString;
         finally
-          SS.Free;
+          FreeAndNil(SS);
         end;
       end;
     finally
-      AbZipArchive.Free;
+      FreeAndNil(AbZipArchive);
     end;
   end
   else
@@ -454,7 +452,7 @@ begin
         ExtractBlobToFile(sFile, Stream);
       end;
     finally
-      AbZipArchive.Free;
+      FreeAndNil(AbZipArchive);
     end;
   end;
 end;
@@ -463,13 +461,14 @@ procedure TJVCSClientObject.ExtractBlobToFile(const AFileName: string; Stream: T
 const
   PKZipHeader = $04034B50;
 var
-  sFile: string;
+  sFile, sTmpFile: string;
   AbZipArchive: TAbZipArchive;
   AbZipItem: TAbZipItem;
   FSOut: TFileStream;
 begin
   // IF is a ZipFile
-  if VerifyZip(Stream) = atZip then
+  if VerifyZip(Stream) <> atZip then
+    raise EJVCSClient.CreateFmt(SNotAZipBlob, [AFileName]);
   begin
     AbZipArchive := TAbZipArchive.CreateFromStream(Stream, 'AbArchive');
     try
@@ -487,12 +486,21 @@ begin
           FileSetReadOnlyAttribute(sFile, False);
         except
         end;
-        FSOut := TFileStream.Create(sFile, fmCreate);
+        // extract aside and swap at the end: a failure must not leave a truncated file
+        sTmpFile := sFile + '.jvcstmp';
         try
-          AbUnzipToStream(AbZipArchive, AbZipItem, FSOut);
-          FileSetDate(FSOut.Handle, DateTimeToFileDate(AbZipItem.LastModTimeAsDateTime));
-        finally
-          FSOut.Free;
+          FSOut := TFileStream.Create(sTmpFile, fmCreate);
+          try
+            AbUnzipToStream(AbZipArchive, AbZipItem, FSOut);
+            FileSetDate(FSOut.Handle, DateTimeToFileDate(AbZipItem.LastModTimeAsDateTime));
+          finally
+            FreeAndNil(FSOut);
+          end;
+          if not MoveFileEx(PChar(sTmpFile), PChar(sFile), MOVEFILE_REPLACE_EXISTING) then
+            RaiseLastOSError;
+        except
+          DeleteFile(PChar(sTmpFile));
+          raise;
         end;
         // set to read-only here, as here we do not know if we make a
         // sync (get ro), checkout (get rw), be aware in client to remove
@@ -503,7 +511,7 @@ begin
         end;
       end;
     finally
-      AbZipArchive.Free;
+      FreeAndNil(AbZipArchive);
     end;
   end;
 end;
@@ -527,7 +535,7 @@ begin
         Result := True;
       end;
     finally
-      AbZipArchive.Free;
+      FreeAndNil(AbZipArchive);
     end;
   end;
 end;
@@ -545,32 +553,11 @@ end;
 {$ENDIF ~NOFORMS}
 
 function TJVCSClientObject.WaitForAnswer(Timeout: Integer): Boolean;
-var
-  TimeoutTick: Cardinal;
 begin
-  // testing
+  // The timeout is not enforced: the base class waits until the answer arrives.
+  // Enforcing it (the old code here was disabled) needs a test against a real
+  // server, because a large blob may take longer than g_DefReqTimeout.
   Result := inherited WaitForAnswer(Timeout);
-  Exit;
-
-  if Timeout < 0 then
-    Timeout := 0;
-  TimeoutTick := GetTickCount + Cardinal(Timeout);
-  while TimeoutTick > GetTickCount do
-  begin
-    if FAnswerArrived then
-      Break;
-    if Assigned(FAppSrvClient) and Assigned(FAppSrvClient.ClientSocket) then
-    begin
-      FAppSrvClient.ClientSocket.ProcessMessages;
-      if FAppSrvClient.State = cstReady then
-        Break;
-    end;
-    Sleep(0);
-  end;
-  Result := FAnswerArrived;
-  if not Result then
-    if Assigned(FAppSrvClient) then
-      FAppSrvClient.Close;
 end;
 
 end.

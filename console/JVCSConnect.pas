@@ -302,7 +302,7 @@ begin
     try
       InternalExecuteObject(GetServerTime);
     finally
-      GetServerTime.Free;
+      FreeAndNil(GetServerTime);
     end;
   end
   else
@@ -312,7 +312,7 @@ begin
     try
       InternalExecuteObject(Login);
     finally
-      Login.Free;
+      FreeAndNil(Login);
     end;
   end
   else
@@ -322,7 +322,7 @@ begin
     try
       InternalExecuteObject(Logout);
     finally
-      Logout.Free;
+      FreeAndNil(Logout);
     end;
   end;
   {$ENDIF ~INTERNALOBJECTEXECUTION}
@@ -349,7 +349,7 @@ begin
         //todo check exception
         end;
       finally
-        GetSupportedFunctions.Free;
+        FreeAndNil(GetSupportedFunctions);
       end;
     end;
   end;
@@ -582,15 +582,15 @@ end;
 
 destructor TJVCSConnection.Destroy;
 begin
-  FSupportedFunctions.Free;
+  FreeAndNil(FSupportedFunctions);
   SetActive(False);
   {$IFNDEF INTERNALOBJECTEXECUTION}
-  FResponseBroker.Free;
+  FreeAndNil(FResponseBroker);
   {$ENDIF ~INTERNALOBJECTEXECUTION}
   {$IFDEF USECLIENTDISPATCHER}
-  FClientDispatcher.Free;
+  FreeAndNil(FClientDispatcher);
   {$ENDIF USECLIENTDISPATCHER}
-  FAppSrvClient.Free;
+  FreeAndNil(FAppSrvClient);
   inherited Destroy;
 end;
 

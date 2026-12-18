@@ -143,7 +143,7 @@ end;
 {$IFDEF MULTITHREADSUPPORT}
 destructor TJVCSAppSrvClient.Destroy;
 begin
-  FInternalThread.Free;
+  FreeAndNil(FInternalThread);
   inherited Destroy;
 end;
 {$ENDIF MULTITHREADSUPPORT}
@@ -233,7 +233,7 @@ begin
           {$ENDIF MULTITHREADSUPPORT}
           (LastAccess < MinTimeStamp) then
         begin
-          JVCSAppSrvClient.Free;
+          FreeAndNil(JVCSAppSrvClient);
           Dispose(AList[I]);
           AList.Delete(I);
         end;
@@ -251,7 +251,7 @@ end;
 destructor TJVCSClientDispatcher.Destroy;
 begin
   KillAllClients;
-  FClientList.Free;
+  FreeAndNil(FClientList);
   inherited Destroy;
 end;
 
@@ -278,7 +278,7 @@ begin
           if JVCSAppSrvClient.ThreadID = GetCurrentThreadID then
           begin
           {$ENDIF MULTITHREADSUPPORT}
-            JVCSAppSrvClient.Free;
+            FreeAndNil(JVCSAppSrvClient);
             Dispose(LList[I]);
             LList.Delete(I);
           {$IFDEF MULTITHREADSUPPORT}

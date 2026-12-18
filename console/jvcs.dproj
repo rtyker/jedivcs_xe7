@@ -37,8 +37,8 @@
         <DCC_ExeOutput>..\compilados</DCC_ExeOutput>
         <DCC_DcuOutput>..\compilados\dcu\console</DCC_DcuOutput>
         <DCC_Namespace>Vcl;System;System.Win;Xml;Data;Datasnap;Web;Soap;Winapi;$(DCC_Namespace)</DCC_Namespace>
-        <DCC_UnitSearchPath>..\components;..\common;..\crypt;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\dcu;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jcl\source\common;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jcl\source\windows;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jcl\source\include;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jcl\source\include\jedi;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
-        <DCC_IncludePath>C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jcl\source\include;C:\componentes\xe7\JVCL349CompleteJCL27-Build5676\jcl\source\include\jedi;.;$(DCC_IncludePath)</DCC_IncludePath>
+        <DCC_UnitSearchPath>..\components;..\common;..\crypt;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_IncludePath>.;$(DCC_IncludePath)</DCC_IncludePath>
         <DCC_Define>WINDOWS;$(DCC_Define)</DCC_Define>
         <SanitizedProjectName>jvcs</SanitizedProjectName>
         <DCC_ConsoleTarget>true</DCC_ConsoleTarget>
