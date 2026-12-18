@@ -82,7 +82,7 @@
 ---
 
 ### Task 6: Converter encoding para UTF-8 + line endings LF
-**Status: PULADA (2026-12-18), por decisão do usuário.** A premissa não se confirmou: todos os `.pas` e o `jvcs.dpr` do console são ASCII puro (0 bytes acima de 127) e só têm CRLF (sem mistura), então não há ISO-8859-1 a converter. Os W1057/W1058 são conversões implícitas `AnsiString`<->`string` (616 no build, sendo 497 em arquivos do console, principalmente `JVCSClientObj.pas`), não encoding. Além disso o `.gitattributes` (`* -text`) mantém de propósito os bytes originais (cp1252, CRLF); converter para LF reescreveria todas as linhas. Os scripts `check_encoding.ps1` e `convert_encoding.ps1` desta pasta não foram usados (o segundo faria essa conversão). Se os warnings incomodarem, tratar como task nova de tipos, não de encoding.
+**Status: PULADA (2026-12-18), por decisão do usuário.** A premissa não se confirmou: todos os `.pas` e o `jvcs.dpr` do console são ASCII puro (0 bytes acima de 127) e só têm CRLF (sem mistura), então não há ISO-8859-1 a converter. Os W1057/W1058 são conversões implícitas `AnsiString`<->`string` (616 no build, sendo 497 em arquivos do console, principalmente `JVCSClientObj.pas`), não encoding. Além disso o `.gitattributes` (`* -text`) mantém de propósito os bytes originais (cp1252, CRLF); converter para LF reescreveria todas as linhas. Os scripts `check_encoding.ps1` e `convert_encoding.ps1` não foram usados (o segundo faria essa conversão) e foram removidos da pasta. Se os warnings incomodarem, tratar como task nova de tipos, não de encoding.
 
 *(Descrição original, mantida para referência)*
 **Arquivos:** Todos `.pas` do console
