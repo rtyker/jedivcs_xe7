@@ -18,7 +18,7 @@ var
   ModName: array [0..MAX_PATH] of Char;
 begin
   SetString(Result, ModName,
-    Windows.GetModuleFileName(HInstance, ModName, SizeOf(ModName)));
+    Windows.GetModuleFileName(HInstance, ModName, Length(ModName)));
 end;
 
 //------------------------------------------------------------------------------

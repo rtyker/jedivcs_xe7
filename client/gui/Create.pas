@@ -116,7 +116,7 @@ implementation
 uses
   {$IFDEF LANGUAGE}    JvGnugettext, {$ENDIF LANGUAGE}    Vcsbase, VCSCommon,
   VCSProcBase, JVCSDialogs, mdMailSlot, DBModule, Winapi.ShellAPI, Winsock, SMTPSend,
-  TZHandling, GetGlobalSettings, JVCSClientFunctions, JVCSCrypt,
+  TZHandling, GetGlobalSettings, JVCSClientFunctions, JVCSFunctions, JVCSCrypt,
   JVCSClientConsts, JclSysInfo, JclFileUtils, JclSecurity, JclWin32,
   ConfigStorage, JVCSGUIClientResources;
 

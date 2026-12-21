@@ -298,7 +298,7 @@
             <Form>VCSDistribution</Form>
         </DCCReference>
         <DCCReference Include="SMTPSend.pas"/>
-        <DCCReference Include="TZHandling.pas"/>
+        <DCCReference Include="..\..\common\TZHandling.pas"/>
         <DCCReference Include="Plugins.pas">
             <Form>VCSPlugin</Form>
         </DCCReference>
@@ -325,14 +325,14 @@
             <Form>JVCSBrowserFrm</Form>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
-        <DCCReference Include="JVCSClientConsts.pas"/>
+        <DCCReference Include="..\..\common\JVCSClientConsts.pas"/>
         <DCCReference Include="JVCSDebug.pas"/>
         <DCCReference Include="JVCSDebugView.pas"/>
         <DCCReference Include="JVCSThreads.pas"/>
-        <DCCReference Include="JVCSClientDispatcher.pas"/>
-        <DCCReference Include="JVCSClientFunctions.pas"/>
-        <DCCReference Include="JVCSClientObj.pas"/>
-        <DCCReference Include="JVCSClientObjBase.pas"/>
+        <DCCReference Include="..\..\common\JVCSClientDispatcher.pas"/>
+        <DCCReference Include="..\..\common\JVCSClientFunctions.pas"/>
+        <DCCReference Include="..\..\common\JVCSClientObj.pas"/>
+        <DCCReference Include="..\..\common\JVCSClientObjBase.pas"/>
         <DCCReference Include="JVCSCompressedDiffDialog.pas">
             <Form>VCSCompressedDiff</Form>
         </DCCReference>
@@ -342,9 +342,9 @@
         </DCCReference>
         <DCCReference Include="JVCSCompressedDiffSynProxy.pas"/>
         <DCCReference Include="JVCSCompressedDiffUnit.pas"/>
-        <DCCReference Include="JVCSConnect.pas"/>
+        <DCCReference Include="..\..\common\JVCSConnect.pas"/>
         <DCCReference Include="..\..\crypt\JVCSCrypt.pas"/>
-        <DCCReference Include="JVCSFunctions.pas"/>
+        <DCCReference Include="..\..\common\JVCSFunctions.pas"/>
         <DCCReference Include="JVCSLabelHistory.pas">
             <Form>VCSLabelHistory</Form>
         </DCCReference>
@@ -360,8 +360,8 @@
             <Form>JVCSLineHistorySettingsDlg</Form>
         </DCCReference>
         <DCCReference Include="JVCSLineHistoryUnit.pas"/>
-        <DCCReference Include="JVCSNewClientObj.pas"/>
-        <DCCReference Include="JVCSTypes.pas"/>
+        <DCCReference Include="..\..\common\JVCSNewClientObj.pas"/>
+        <DCCReference Include="..\..\common\JVCSTypes.pas"/>
         <DCCReference Include="JVCSForms.pas"/>
         <None Include="..\StdPlugin\JEDIVCSPluginMsgConst.inc">
             <ContainerId>File</ContainerId>

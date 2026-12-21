@@ -143,13 +143,8 @@ begin
     // item 1.5: unreadable file with reference CRC 0 must not be "equal"
     Check(IsFileDirtyCRC(Dir + 'missing.txt', 0), 'IsFileDirtyCRC missing file with reference 0 is dirty');
     Check(IsFileDirtyCRC(Dir + 'missing.txt', 12345), 'IsFileDirtyCRC missing file is dirty');
-    try
-      CRCString(Dir + 'missing.txt');
-      Check(False, 'CRCString missing file raises');
-    except
-      on E: EInOutError do
-        Check(True, 'CRCString missing file raises');
-    end;
+    CRCInt(Dir + 'missing.txt', Err);
+    Check(Err <> '', 'CRCInt reports an error for a missing file');
     Check(StrToInt(CRCString(F)) = CRC, 'CRCString equals CRCInt');
   finally
     DeleteFile(PChar(F));

@@ -22,9 +22,8 @@ function IsFileDirtyCRC(const FileName: string; RefCRC: Integer; var LocalCRC: I
 function GetAgeStr(ADateTime: TDateTime): string;
 function GetAge2Str(ADateTime: TDateTime): string;
 
+// GetSelfFileName and GetSelfFileLocation are in JVCSFunctions
 // Moved from VCSProcBase
-function GetSelfFileName: string;
-function GetSelfFileLocation: string;
 function IsBinaryDFMStream(AStream: TStream): Boolean;
 function IsBinaryFile(const FileName: string): Boolean;
 function IsTextStream(Stream: TStream): Boolean;
@@ -412,23 +411,6 @@ begin
     Age := GetAge(LNow, LNow - DateDiffRest, ResultKind, DateDiffRest);
     Result := Result + ' ' + GetAgeResultToStr(Age, ResultKind, False);
   end;
-end;
-
-// -----------------------------------------------------------------------------
-function GetSelfFileName: string;
-var
-  ModName: array [0..MAX_PATH] of Char;
-begin
-  SetString ( Result
-            , ModName
-            , Windows.GetModuleFileName(HInstance, ModName, Length(ModName))
-            );
-end;
-
-// -----------------------------------------------------------------------------
-function GetSelfFileLocation: string;
-begin
-  Result := ExtractFilePath(GetSelfFileName);
 end;
 
 function IsBinaryDFMStream(AStream: TStream): Boolean;

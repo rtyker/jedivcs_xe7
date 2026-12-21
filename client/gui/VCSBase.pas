@@ -246,7 +246,7 @@ var
 
 implementation
 uses
-  VCSProcBase, JVCSClientFunctions, JclSysInfo, JclFileUtils;
+  VCSProcBase, JVCSClientFunctions, JVCSFunctions, JclSysInfo, JclFileUtils;
 
 
 initialization

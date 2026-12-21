@@ -216,7 +216,7 @@ uses
   DirectSQL in 'DirectSQL.pas' {VCSDirectSQL},
   Distribution in 'Distribution.pas' {VCSDistribution},
   SMTPSend in 'SMTPSend.pas',
-  TZHandling in 'TZHandling.pas',
+  TZHandling in '..\..\common\TZHandling.pas',
   Plugins in 'Plugins.pas' {VCSPlugin},
   DirWatch in 'DirWatch.pas' {VCSDirWatch},
   VCSCommon in '..\..\common\VCSCommon.pas',
@@ -232,24 +232,24 @@ uses
   JVCSSelectBranchDialog,
   {$ENDIF BRANCHING}
   JVCSBrowserFrame in 'JVCSBrowserFrame.pas' {JVCSBrowserFrm: TFrame},
-  JVCSClientConsts in 'JVCSClientConsts.pas',
+  JVCSClientConsts in '..\..\common\JVCSClientConsts.pas',
   {$IFDEF DEBUG}
   JVCSDebug in 'JVCSDebug.pas',
   JVCSDebugView in 'JVCSDebugView.pas',
   {$ENDIF DEBUG}
   JVCSDialogs,
   JVCSThreads in 'JVCSThreads.pas',
-  JVCSClientDispatcher in 'JVCSClientDispatcher.pas',
-  JVCSClientFunctions in 'JVCSClientFunctions.pas',
-  JVCSClientObj in 'JVCSClientObj.pas',
-  JVCSClientObjBase in 'JVCSClientObjBase.pas',
+  JVCSClientDispatcher in '..\..\common\JVCSClientDispatcher.pas',
+  JVCSClientFunctions in '..\..\common\JVCSClientFunctions.pas',
+  JVCSClientObj in '..\..\common\JVCSClientObj.pas',
+  JVCSClientObjBase in '..\..\common\JVCSClientObjBase.pas',
   JVCSCompressedDiffDialog in 'JVCSCompressedDiffDialog.pas' {VCSCompressedDiff},
   JVCSCompressedDiffFrame in 'JVCSCompressedDiffFrame.pas' {JVCSCompressedDiffFrm: TFrame},
   JVCSCompressedDiffSynProxy in 'JVCSCompressedDiffSynProxy.pas',
   JVCSCompressedDiffUnit in 'JVCSCompressedDiffUnit.pas',
-  JVCSConnect in 'JVCSConnect.pas',
+  JVCSConnect in '..\..\common\JVCSConnect.pas',
   JVCSCrypt in '..\..\crypt\JVCSCrypt.pas',
-  JVCSFunctions in 'JVCSFunctions.pas',
+  JVCSFunctions in '..\..\common\JVCSFunctions.pas',
   JVCSLabelHistory in 'JVCSLabelHistory.pas' {VCSLabelHistory},
   {$IFDEF LANGUAGE}
   JVCSLanguage in 'JVCSLanguage.pas',
@@ -260,8 +260,8 @@ uses
   JVCSLineHistoryHighlighterUnit in 'JVCSLineHistoryHighlighterUnit.pas',
   JVCSLineHistorySettingsDialog in 'JVCSLineHistorySettingsDialog.pas' {JVCSLineHistorySettingsDlg},
   JVCSLineHistoryUnit in 'JVCSLineHistoryUnit.pas',
-  JVCSNewClientObj in 'JVCSNewClientObj.pas',
-  JVCSTypes in 'JVCSTypes.pas',
+  JVCSNewClientObj in '..\..\common\JVCSNewClientObj.pas',
+  JVCSTypes in '..\..\common\JVCSTypes.pas',
   JVCSForms in 'JVCSForms.pas';
 
 {.$R *.res}

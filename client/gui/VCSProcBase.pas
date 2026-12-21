@@ -110,7 +110,7 @@ uses
   HtmlHlp, {$IFDEF LANGUAGE}    JvGnugettext, JVCSLanguage,
   {$ENDIF LANGUAGE}    SysUtils, Winapi.ShellAPI, Vcl.Dialogs, Printers, FileCtrl,
   JVCSDialogs, ConfigStorage, JVCSMruList, System.Math, JclStrings, JclFileUtils,
-  JclSysInfo, JVCSClientFunctions, JVCSGUIClientResources, Registry, Vcl.Menus,
+  JclSysInfo, JVCSClientFunctions, JVCSFunctions, JVCSGUIClientResources, Registry, Vcl.Menus,
   DBModule, JVCSClientObj;
 
 //------------------------------------------------------------------------------

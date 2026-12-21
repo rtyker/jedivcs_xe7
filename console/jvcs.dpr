@@ -207,6 +207,7 @@ resourcestring
   SLabelNotFound = 'Label ''%s'' not found';
   SLabelNotCreated = 'Label ''%s'' could not be created';
   SCompressFailed = 'Cannot compress file ''%s'' for checkin';
+  SCannotReadForCRC = 'Cannot read ''%s'' to compute its CRC: %s';
   SRevisionNotFound = 'Required revision %d.%d does not exist for ''%s''';
 
 const
@@ -866,6 +867,7 @@ var
   ModuleOriginalTime: TDateTime;
   ModuleOriginalSize, ModuleOriginalCRC, ModuleCompressedSize: Integer;
   ModuleFileStream: TFileStream;
+  sCRCError: string;
 begin
   Result := False;
   ModuleID := -1;
@@ -996,7 +998,9 @@ begin
                 ModuleOriginalSize := GetSizeOfFile(ModuleFileName);
 //THu                ModuleOriginalCRC  := GetFileCrc32(ModuleFileName);
                 // no exception handling!
-                ModuleOriginalCRC  := StrToInt(CRCString(ModuleFileName));
+                ModuleOriginalCRC  := CRCInt(ModuleFileName, sCRCError);
+                if sCRCError <> '' then
+                  raise Exception.CreateFmt(SCannotReadForCRC, [ModuleFileName, sCRCError]);
                 ModuleCompressedSize := GetSizeOfFile(ZipFiles[I]);
                 ModuleFileStream := TFileStream.Create(ZipFiles[I], fmOpenRead);
                 try

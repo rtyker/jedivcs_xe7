@@ -184,6 +184,7 @@ testado contra um servidor**.
 | 3.10 | `NOFORMS` no console; `Vcl.Controls`/`Vcl.Forms` saíram do `uses` de `JVCSClientObjBase` | build |
 | 3.11 | `PadR` e corpo morto de `WaitForAnswer` removidos | build |
 | 2.5 | Configuração Release compila (exe 3.232.256 bytes contra 3.287.040 no Debug) | build |
+| 4.1 e 4.2 | As 10 units do console que a GUI também tinha foram para `common\`, mais `JVCSFunctions` (que o servidor também tinha). Cópias da GUI, da DLL e do diff removidas; versão do console prevaleceu | build do console, da GUI e do servidor OK; testes do console OK; GUI abre. **Não testada em uso** |
 | 4.3 (início) | `ConsoleText.pas` com `StrAlign`, `TrimLines`, `FmtStamp` e o parser de linha | testado |
 
 ### Não feito, e por quê
