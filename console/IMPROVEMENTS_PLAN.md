@@ -1,5 +1,6 @@
 # Plano de Melhorias: Console Client (JEDI VCS XE7)
 
+> Estado atual e pendências: ver `HANDOFF.md` nesta pasta.
 > As Tasks 7 a 10 foram substituídas pelo `IMPROVEMENTS_PLAN_2.md`.
 
 ## Contexto

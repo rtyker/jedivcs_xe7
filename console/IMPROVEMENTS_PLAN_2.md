@@ -1,5 +1,7 @@
 # Plano 2: revisão, otimização e modernização do console (XE7)
 
+> Estado atual e pendências centralizados em `HANDOFF.md` nesta pasta; este plano mantém o detalhe.
+
 Escrito em 2026-12-18, após ler `jvcs.dpr` e as units de apoio. Substitui as Tasks 7 a 10 do
 `IMPROVEMENTS_PLAN.md`. As linhas citadas são do código nessa data.
 

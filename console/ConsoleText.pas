@@ -4,6 +4,9 @@ unit ConsoleText;
 
 interface
 
+uses
+  System.Classes;
+
 function FmtStamp(DateTime: TDateTime): string;
 // GetParamStr copied from System (not exposed in interface section)
 function GetParamStr(P: PChar; var Param: string): PChar;
@@ -16,6 +19,8 @@ function RawCommandLineFrom(const ACmdLine: string; AIndex: Integer): string;
 function StrAlign(const S: string; Width: Integer; PadChar: Char = ' '): string;
 // First line of Text, at most Chars characters; a cut text ends with '...'
 function TrimLines(const Text: string; Chars: Integer): string;
+// Same result as JCL StrTokenToStrings: clears List and splits S on Separator
+procedure SplitTokens(const S: string; Separator: Char; const List: TStrings);
 
 implementation
 
@@ -188,6 +193,20 @@ begin
       Result := Copy(Result, 1, Length(Result) - 3) + '...'
     else
       Result := '...';
+  end;
+end;
+
+procedure SplitTokens(const S: string; Separator: Char; const List: TStrings);
+var
+  Token: string;
+begin
+  List.BeginUpdate;
+  try
+    List.Clear;
+    for Token in S.Split([Separator]) do
+      List.Add(Token);
+  finally
+    List.EndUpdate;
   end;
 end;
 

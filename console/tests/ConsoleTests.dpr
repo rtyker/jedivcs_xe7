@@ -6,8 +6,8 @@ program ConsoleTests;
 {$I compopt.inc}
 
 uses
-  Winapi.Windows, System.SysUtils, System.Classes,
-  AbArcTyp, AbZipTyp, ConsoleText, Checksum, JVCSTypes, JVCSClientFunctions, JVCSClientObjBase, TZHandling;
+  Winapi.Windows, System.SysUtils, System.Classes, System.Math,
+  AbArcTyp, AbZipTyp, AbUtils, JclFileUtils, JclStrings, ConsoleText, Checksum, JVCSTypes, JVCSClientFunctions, JVCSClientObjBase, TZHandling;
 
 var
   Failures: Integer = 0;
@@ -152,6 +152,138 @@ begin
   end;
 end;
 
+// item 3.8: the CRC is stored in the database, so the new implementation must
+// return exactly the same value as the old one (Abbrevia).
+function OldCRCInt(const FileName: string; var ErrorMsg: string): Integer;
+var
+  Stream: TFileStream;
+  Buffer: array[0..65535] of Byte;
+  BytesRead: Integer;
+  CRC: LongInt;
+begin
+  ErrorMsg := '';
+  CRC := LongInt($FFFFFFFF);
+  try
+    Stream := TFileStream.Create(FileName, fmOpenRead or fmShareDenyNone);
+    try
+      repeat
+        BytesRead := Stream.Read(Buffer, SizeOf(Buffer));
+        if BytesRead > 0 then
+          AbUpdateCRC(CRC, Buffer, BytesRead);
+      until BytesRead < SizeOf(Buffer);
+    finally
+      FreeAndNil(Stream);
+    end;
+  except
+    on E: Exception do
+      ErrorMsg := E.Message;
+  end;
+  Result := LongInt(not DWORD(CRC));
+end;
+
+procedure FillFile(const FileName: string; Size: Integer);
+var
+  Stream: TFileStream;
+  Data: TBytes;
+  I: Integer;
+begin
+  SetLength(Data, Size);
+  for I := 0 to Size - 1 do
+    Data[I] := Byte((I * 37 + 11) xor (I shr 8));
+  Stream := TFileStream.Create(FileName, fmCreate);
+  try
+    if Size > 0 then
+      Stream.WriteBuffer(Data[0], Size);
+  finally
+    FreeAndNil(Stream);
+  end;
+end;
+
+procedure TestCRCEquivalence;
+const
+  Sizes: array[0..6] of Integer = (0, 1, 2, 255, 65535, 65536, 65537);
+var
+  Dir, F, ErrNew, ErrOld: string;
+  I, J: Integer;
+  NewCRC, OldCRC: Integer;
+  TNew, TOld, Start: Cardinal;
+begin
+  Dir := IncludeTrailingPathDelimiter(GetEnvironmentVariable('TEMP')) + 'jvcs_tests_c' + IntToStr(GetCurrentProcessId) + '\';
+  ForceDirectories(Dir);
+  try
+    for I := Low(Sizes) to High(Sizes) do
+    begin
+      F := Dir + 'crc' + IntToStr(Sizes[I]) + '.bin';
+      FillFile(F, Sizes[I]);
+      try
+        NewCRC := CRCInt(F, ErrNew);
+        OldCRC := OldCRCInt(F, ErrOld);
+        Check((ErrNew = '') and (ErrOld = ''), Format('CRC no error for %d bytes', [Sizes[I]]));
+        Check(NewCRC = OldCRC, Format('CRC equals old value for %d bytes', [Sizes[I]]));
+      finally
+        DeleteFile(PChar(F));
+      end;
+    end;
+    F := Dir + 'crc_speed.bin';
+    FillFile(F, 8 * 1024 * 1024);
+    try
+      Start := GetTickCount;
+      for J := 1 to 10 do
+        CRCInt(F, ErrNew);
+      TNew := GetTickCount - Start;
+      Start := GetTickCount;
+      for J := 1 to 10 do
+        OldCRCInt(F, ErrOld);
+      TOld := GetTickCount - Start;
+      Writeln(Format('CRC speed, 8 MB x 10: new=%d ms, old=%d ms', [TNew, TOld]));
+    finally
+      DeleteFile(PChar(F));
+    end;
+  finally
+    RemoveDirectory(PChar(Dir));
+  end;
+end;
+
+// item 3.7: the native replacements must keep the JCL behavior.
+procedure TestNativeReplacements;
+const
+  Paths: array[0..9] of string = (
+    '', '\', 'C:', 'C:\', 'C:\x', 'C:\x\', '\\srv\share', '\\srv\share\', 'x/y', '.');
+var
+  I: Integer;
+begin
+  for I := Low(Paths) to High(Paths) do
+    Check(IncludeTrailingPathDelimiter(Paths[I]) = PathAddSeparator(Paths[I]),
+      Format('PathAddSeparator equivalent for "%s"', [Paths[I]]));
+end;
+
+procedure TestSplitTokens;
+const
+  Samples: array[0..11] of string = (
+    '', 'a', 'a;b', ';', 'a;', ';a', 'a;;b;', 'a b;c', ';;', 'a;b;c', ' a ; b ', 'a;a;b');
+var
+  I, J: Integer;
+  OldList, NewList: TStringList;
+begin
+  for I := Low(Samples) to High(Samples) do
+  begin
+    OldList := TStringList.Create;
+    NewList := TStringList.Create;
+    try
+      OldList.Duplicates := dupIgnore;
+      NewList.Duplicates := dupIgnore;
+      StrTokenToStrings(Samples[I], ';', OldList);
+      SplitTokens(Samples[I], ';', NewList);
+      Check(OldList.Count = NewList.Count, Format('SplitTokens count for "%s"', [Samples[I]]));
+      for J := 0 to Min(OldList.Count, NewList.Count) - 1 do
+        Check(OldList[J] = NewList[J], Format('SplitTokens item %d for "%s"', [J, Samples[I]]));
+    finally
+      FreeAndNil(OldList);
+      FreeAndNil(NewList);
+    end;
+  end;
+end;
+
 procedure TestExtractBlob;
 var
   Dir, Src, Zip, Dest: string;
@@ -260,6 +392,9 @@ begin
     TestTrimLines;
     TestLineParams;
     TestCRC;
+    TestCRCEquivalence;
+    TestNativeReplacements;
+    TestSplitTokens;
     TestExtractBlob;
     TestTime;
   except

@@ -578,7 +578,7 @@ begin
     slFamilyExtensions := TStringList.Create;
     try
       slFamilyExtensions.Duplicates := dupIgnore;
-      StrTokenToStrings(AnsiLowerCase(sFamilyExtensions), ';', slFamilyExtensions);
+      SplitTokens(AnsiLowerCase(sFamilyExtensions), ';', slFamilyExtensions);
 
       // Set file readonly if extension not matching always writable files
       bReadOnlyFlag := not MatchWithFilter(ExtractFileName(sFile), sNotReadOnlyFilter);
@@ -592,7 +592,7 @@ begin
       end;
 
       // now set always writeable files to RW
-      StrTokenToStrings(AnsiLowerCase(sNotReadOnlyFilter), ';', slFamilyExtensions);
+      SplitTokens(AnsiLowerCase(sNotReadOnlyFilter), ';', slFamilyExtensions);
       for ii := 0 to slFamilyExtensions.Count-1 do
       begin
         sExt := ExtractFileExt(slFamilyExtensions[ii]);
@@ -938,7 +938,7 @@ begin
         for I := 0 to GetRevisionStatus.OutputItemCount - 1 do
           with GetRevisionStatus.OutputItems[I] do
           begin
-            ModuleFileName := ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName, RevisionExtension);
+            ModuleFileName := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, RevisionExtension);
             if IsFileDirty(ModuleFileName, RevisionOriginalTime) or
               IsFileDirtyCRC(ModuleFileName, RevisionOriginalCRC) then
             begin
@@ -972,7 +972,7 @@ begin
           for I := 0 to GetRevisionStatus.OutputItemCount - 1 do
             with GetRevisionStatus.OutputItems[I] do
             begin
-              ModuleFileName := ChangeFileExt ( PathAddSeparator(ModulePath) + ModuleName
+              ModuleFileName := ChangeFileExt ( IncludeTrailingPathDelimiter(ModulePath) + ModuleName
                                               , RevisionExtension
                                               );
               if JVCSCompressFile(ModuleFileName, ZipFileName) then
@@ -989,7 +989,7 @@ begin
             for I := 0 to GetRevisionStatus.OutputItemCount - 1 do
               with GetRevisionStatus.OutputItems[I] do
               begin
-                ModuleFileName := ChangeFileExt ( PathAddSeparator(ModulePath) + ModuleName
+                ModuleFileName := ChangeFileExt ( IncludeTrailingPathDelimiter(ModulePath) + ModuleName
                                                 , RevisionExtension
                                                 );
                 //THu Save to VCS with GMT timestamp
@@ -1217,9 +1217,9 @@ begin
           begin
             // Get to different path?
             if bDestPath then
-              S := ChangeFileExt(PathAddSeparator(sDestPath) + WantedRevision.ModuleName, ModuleExtension)
+              S := ChangeFileExt(IncludeTrailingPathDelimiter(sDestPath) + WantedRevision.ModuleName, ModuleExtension)
             else
-              S := ChangeFileExt(PathAddSeparator(WantedRevision.ModulePath) + WantedRevision.ModuleName, ModuleExtension);
+              S := ChangeFileExt(IncludeTrailingPathDelimiter(WantedRevision.ModulePath) + WantedRevision.ModuleName, ModuleExtension);
               
             Trim(S);
             
@@ -1341,10 +1341,10 @@ begin
                 if (ModuleID = LatestRevision.ModuleID) then
                 begin
                   if (ModulePath = '') and (ModuleName = '') then
-                    S := ChangeFileExt(PathAddSeparator(LatestRevision.ModulePath) + LatestRevision.ModuleName,
+                    S := ChangeFileExt(IncludeTrailingPathDelimiter(LatestRevision.ModulePath) + LatestRevision.ModuleName,
                       RevisionExtension)
                   else
-                    S := ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName, RevisionExtension);
+                    S := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, RevisionExtension);
 
                   S := Trim(S);
                   if FileExists(S) then
@@ -1365,7 +1365,7 @@ begin
                 GetCheckoutModule.RevisionID := LatestRevision.RevisionID;
                 GetCheckoutModule.CheckOut := True;
                 with LatestRevision do
-                  S := ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName, RevisionExtension);
+                  S := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, RevisionExtension);
                 GetCheckoutModule.ModuleName := S;
                 Connection.SendRequest(GetCheckoutModule);
                 ShowLog(GetCheckoutModule);
@@ -1379,7 +1379,7 @@ begin
                   with GetCheckoutModule.OutputItems[J] do
                   begin
                     with LatestRevision do
-                      S := Trim(ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName, ModuleExtension));
+                      S := Trim(ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, ModuleExtension));
 
                     if not DirectoryExists(ExtractFilePath(S)) then
                     begin
@@ -1456,7 +1456,7 @@ begin
                 CheckoutOnlyModule.ModuleID := ModuleID;
                 CheckoutOnlyModule.RevisionID := LatestRevision.RevisionID;
                 with LatestRevision do
-                  S := ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName, RevisionExtension);
+                  S := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, RevisionExtension);
                 CheckoutOnlyModule.ModuleName := S;
                 Connection.SendRequest(CheckoutOnlyModule);
                 ShowLog(CheckoutOnlyModule);
@@ -1824,10 +1824,10 @@ begin
                   if ModuleID = LatestRevision.ModuleID then
                   begin
                     if (ModulePath = '') and (ModuleName = '') then
-                      ModuleFileName := ChangeFileExt(PathAddSeparator(LatestRevision.ModulePath) +
+                      ModuleFileName := ChangeFileExt(IncludeTrailingPathDelimiter(LatestRevision.ModulePath) +
                         LatestRevision.ModuleName, RevisionExtension)
                     else
-                      ModuleFileName := ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName,
+                      ModuleFileName := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName,
                         RevisionExtension);
                       if ((bDiffOnly) or (bNewOnly) or (bOldOnly)) then
                       begin
@@ -2104,10 +2104,10 @@ begin
                   begin
                     // IF is it the module or a family member
                     if (ModulePath = '') and (ModuleName = '') then
-                      sFile := ChangeFileExt(PathAddSeparator(LatestRevision.ModulePath) + LatestRevision.ModuleName,
+                      sFile := ChangeFileExt(IncludeTrailingPathDelimiter(LatestRevision.ModulePath) + LatestRevision.ModuleName,
                         RevisionExtension)
                     else
-                      sFile := ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName, RevisionExtension);
+                      sFile := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, RevisionExtension);
 
                     sFile := Trim(sFile); //fix wrong spacing (eg. some modules in repository on vcs.delphi-jedi.org)
 
@@ -2198,7 +2198,7 @@ begin
                 GetCheckoutModule.RevisionID := LatestRevision.RevisionID;
                 GetCheckoutModule.CheckOut := False;
                 with LatestRevision do
-                  sTmp := ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName, RevisionExtension);  //don't trim here!
+                  sTmp := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, RevisionExtension);  //don't trim here!
                 GetCheckoutModule.ModuleName := sTmp;
                 Connection.SendRequest(GetCheckoutModule);
                 ShowLog(GetCheckoutModule);
@@ -2209,7 +2209,7 @@ begin
                   with GetCheckoutModule.OutputItems[J] do
                   begin
                     with LatestRevision do
-                      sFile := Trim(ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName, ModuleExtension));
+                      sFile := Trim(ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, ModuleExtension));
 
                     if not DirectoryExists(ExtractFilePath(sFile)) then
                     begin
@@ -2972,10 +2972,10 @@ begin
                 if (ModuleID = LatestRevision.ModuleID) then
                 begin
                   if (ModulePath = '') and (ModuleName = '') then
-                    S := ChangeFileExt(PathAddSeparator(LatestRevision.ModulePath) +
+                    S := ChangeFileExt(IncludeTrailingPathDelimiter(LatestRevision.ModulePath) +
                       LatestRevision.ModuleName, RevisionExtension)
                   else
-                    S := ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName, RevisionExtension);
+                    S := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, RevisionExtension);
 
                   if FileExists(S) then
                     ModuleFilesAreDirty := IsFileDirty(S, RevisionTimestamp) or IsFileDirtyCRC(S, RevisionCRC32)
@@ -2995,7 +2995,7 @@ begin
                 GetCheckoutModule.RevisionID := LatestRevision.RevisionID;
                 GetCheckoutModule.CheckOut := False;
                 with LatestRevision do
-                  S := ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName, RevisionExtension);
+                  S := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, RevisionExtension);
                 GetCheckoutModule.ModuleName := S;
                 Connection.SendRequest(GetCheckoutModule);
                 ShowLog(GetCheckoutModule);
@@ -3003,7 +3003,7 @@ begin
                   with GetCheckoutModule.OutputItems[J] do
                   begin
                     with LatestRevision do
-                      S := Trim(ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName, ModuleExtension));
+                      S := Trim(ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, ModuleExtension));
 
                     if FileExists(S) then
                     begin
@@ -3054,10 +3054,10 @@ begin
                 if (ModuleID = LatestRevision.ModuleID) then
                 begin
                   if (ModulePath = '') and (ModuleName = '') then
-                    S := ChangeFileExt(PathAddSeparator(LatestRevision.ModulePath) +
+                    S := ChangeFileExt(IncludeTrailingPathDelimiter(LatestRevision.ModulePath) +
                       LatestRevision.ModuleName, RevisionExtension)
                   else
-                    S := ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName, RevisionExtension);
+                    S := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, RevisionExtension);
 
                   if not IsFileTypeAlwaysWritable(RevisionExtension) then
                     FileSetReadOnlyAttribute(S, True);
@@ -3174,7 +3174,7 @@ begin
     for I := 0 to GetRevisionStatus.OutputItemCount - 1 do
       with GetRevisionStatus.OutputItems[I] do
       begin
-        ModuleFileName := ChangeFileExt(PathAddSeparator(ModulePath) + ModuleName, RevisionExtension);
+        ModuleFileName := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, RevisionExtension);
 
         if I mod LinesPerPage = 0 then
         begin
