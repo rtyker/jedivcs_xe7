@@ -87,7 +87,8 @@ do protocolo (`GET_TODO_FILTER`, `ADD_UPDATE_TODO_ENTRIES`, ...), não pendênci
 - ~~3.1 (blocos `with`)~~ **CONCLUÍDA** (21/12/2026) — 42 blocos `with` substituídos por variáveis locais
 - ~~3.2 (UTC time functions)~~ **CONCLUÍDA** (22/12/2026) — `TFile.GetLastWriteTimeUtc`/`SetLastWriteTimeUtc` via System.IOUtils
 - ~~3.3 (generics)~~ **CONCLUÍDA** (22/12/2026) — `TList<Integer>`, `TDictionary<K,V>` substituindo `TList` com ponteiros
-- 3.5 a 3.8 e 3.12 (refatorações maiores; exigem a regressão da Fase 0).
+- ~~3.5 (parsing unificado)~~ **CONCLUÍDA** (22/12/2026) — `TSyncOptions` + `ParseSyncOptions` centralizando parsing de sync
+- 3.6, 3.7, 3.8, 3.12 (refatorações maiores; exigem a regressão da Fase 0).
 - 4.3 (dividir o `jvcs.dpr` em units; depende das fases 0 e 1).
 
 ### Riscos já mapeados

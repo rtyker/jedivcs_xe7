@@ -89,6 +89,13 @@ Item 3.3: **COMPLETE** (22/12/2026). Introdução de generics (TList<T>, TDictio
 - Adicionado `System.Generics.Collections` ao uses
 - Casts perigosos removidos (Integer ↔ Pointer)
 - Build OK, testes 10837 PASS, regressão 15 PASS / 10 FAIL
-- Commit: (este)
+- Commit: cf92d80
+
+Item 3.5: **COMPLETE** (22/12/2026). Análise de opções unificada para comandos de sync:
+- Criado record `TSyncOptions` e função `ParseSyncOptions` para centralizar parsing
+- `CmdProcSyncProject` e `CmdProcSyncProjectGroup` agora usam parser unificado
+- Eliminada duplicação de código de parsing em `CmdProcSyncProject`, `CmdProcSyncProjectGroup`, `CmdProcLabelProject`
+- Build OK, testes 10837 PASS, regressão 15 PASS / 10 FAIL
+- Commit: 97c53d4
 
 Preparado: tools\EncryptSrvPassword.exe (gera o valor de Oracle8 NativeDBPassword) e tools\JVCSSrv.ini.template.
