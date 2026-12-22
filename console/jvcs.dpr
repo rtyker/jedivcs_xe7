@@ -1950,6 +1950,15 @@ var
   LinesWritten, ModulesSynced: Integer;
   LabelID: Integer;
   bFileDeleted, bHiddenModule, bHiddenCheckedOut: Boolean;
+  // Item 2.1: O(1) module lookup using simple parallel arrays (no Generics.Collections)
+  UniqueModuleIDs: array of Integer;
+  ModuleIndexLists: array of TList;
+  ModuleIdx: Integer;
+  VersionModuleToIndex: array of Integer; // ModuleID -> index in VersionList (-1 if not found)
+  VersionIdx: Integer;
+  IdxList: TList;
+  Idx: Integer;
+  ModID: Integer;
 begin
   LinesWritten := 0;
   ModulesSynced := 0;
@@ -2011,6 +2020,42 @@ begin
               if GetVersionList.OutputItems[m].Owner = Connection.UserName then
                 CheckedOutByMeModuleList.Add(GetVersionList.OutputItems[m].ModuleID);
 
+          // Item 2.1: Build lookup structures for O(1) module access (simple arrays, no Generics.Collections)
+          // Build VersionModuleToIndex: ModuleID -> index in VersionList
+          VersionIdx := 0;
+          for K := 0 to GetVersionList.OutputItemCount - 1 do
+            if GetVersionList.OutputItems[K].ModuleID > VersionIdx then
+              VersionIdx := GetVersionList.OutputItems[K].ModuleID;
+          SetLength(VersionModuleToIndex, VersionIdx + 1);
+          for K := 0 to Length(VersionModuleToIndex) - 1 do
+            VersionModuleToIndex[K] := -1;
+          for K := 0 to GetVersionList.OutputItemCount - 1 do
+            VersionModuleToIndex[GetVersionList.OutputItems[K].ModuleID] := K;
+
+          // Build UniqueModuleIDs and ModuleIndexLists for GetLatestRevisions
+          SetLength(UniqueModuleIDs, 0);
+          SetLength(ModuleIndexLists, 0);
+          for J := 0 to GetLatestRevisions.OutputItemCount - 1 do
+          begin
+            ModID := GetLatestRevisions.OutputItems[J].ModuleID;
+            ModuleIdx := -1;
+            for K := 0 to High(UniqueModuleIDs) do
+              if UniqueModuleIDs[K] = ModID then
+              begin
+                ModuleIdx := K;
+                Break;
+              end;
+            if ModuleIdx = -1 then
+            begin
+              ModuleIdx := Length(UniqueModuleIDs);
+              SetLength(UniqueModuleIDs, ModuleIdx + 1);
+              SetLength(ModuleIndexLists, ModuleIdx + 1);
+              UniqueModuleIDs[ModuleIdx] := ModID;
+              ModuleIndexLists[ModuleIdx] := TList.Create;
+            end;
+            ModuleIndexLists[ModuleIdx].Add(Pointer(J));
+          end;
+
           I := 0;
           BreakLoop := False;
           // Loop through project and get for each module its latest revision
@@ -2025,9 +2070,18 @@ begin
 
             if (handleHiddenModules = hmodDelete) then
             begin
-              //find module and check if hidden
-              for K := 0 to GetVersionList.OutputItemCount - 1 do
-                if GetVersionList.OutputItems[K].ModuleID = GetLatestRevisions.OutputItems[I].ModuleID then
+              // O(1) lookup instead of linear search
+              if (GetLatestRevisions.OutputItems[I].ModuleID >= 0) and
+                 (GetLatestRevisions.OutputItems[I].ModuleID < Length(VersionModuleToIndex)) then
+                VersionIdx := VersionModuleToIndex[GetLatestRevisions.OutputItems[I].ModuleID]
+              else
+                VersionIdx := -1;
+              if VersionIdx >= 0 then
+              begin
+                bHiddenModule := GetVersionList.OutputItems[VersionIdx].Hidden;
+                bHiddenCheckedOut := GetVersionList.OutputItems[VersionIdx].CheckedOut;  //no delete if checked out!
+              end;
+            end;
                 begin
                   bHiddenModule := GetVersionList.OutputItems[K].Hidden;
                   bHiddenCheckedOut := GetVersionList.OutputItems[K].CheckedOut;  //no delete if checked out!
@@ -2040,12 +2094,22 @@ begin
               (GetLatestRevisions.OutputItems[I].ModuleName <> '') then
             begin
               LatestRevision := GetLatestRevisions.OutputItems[I];
-              // check if one or more module files are dirty (REM: if eg. latest revision is .pas, there are .pas, .dfm as two records)
-              for J := 0 to GetLatestRevisions.OutputItemCount - 1 do
-              begin
-                with GetLatestRevisions.OutputItems[J] do
+              // check if one or more module files are dirty using index list (Item 2.1)
+              ModuleIdx := -1;
+              for K := 0 to High(UniqueModuleIDs) do
+                if UniqueModuleIDs[K] = LatestRevision.ModuleID then
                 begin
-                  if (ModuleID = LatestRevision.ModuleID) then
+                  ModuleIdx := K;
+                  Break;
+                end;
+              if ModuleIdx >= 0 then
+              begin
+                for J := 0 to ModuleIndexLists[ModuleIdx].Count - 1 do
+                begin
+                  Idx := Integer(ModuleIndexLists[ModuleIdx][J]);
+                  with GetLatestRevisions.OutputItems[Idx] do
+                  begin
+                    if (ModuleID = LatestRevision.ModuleID) then
                   begin
                     // IF is it the module or a family member
                     if (ModulePath = '') and (ModuleName = '') then
@@ -2284,6 +2348,9 @@ begin
     ProjectID := -1;
     ProjectName := '';
     FreeAndNil(CheckedOutByMeModuleList);
+    // Item 2.1: Free index lists
+    for K := 0 to High(ModuleIndexLists) do
+      ModuleIndexLists[K].Free;
   end;
 end;
 
