@@ -5,7 +5,30 @@ unit ConsoleText;
 interface
 
 uses
-  System.Classes;
+  System.Classes, System.Generics.Collections;
+
+type
+  TTableWriter = class
+  private
+    FColumns: array of record
+      Title: string;
+      Width: Integer;
+      AlignLeft: Boolean;
+    end;
+    FHeaderPrinted: Boolean;
+    FPageSize: Integer;
+    FLinesWritten: Integer;
+    procedure PrintHeader;
+    procedure PrintSeparator;
+    procedure CheckPageBreak;
+  public
+    constructor Create;
+    procedure AddColumn(const ATitle: string; AWidth: Integer; AAlignLeft: Boolean = True);
+    procedure WriteHeader;
+    procedure WriteRow(const AValues: array of string);
+    procedure WriteSeparator;
+    property PageSize: Integer read FPageSize write FPageSize default 20;
+  end;
 
 function FmtStamp(DateTime: TDateTime): string;
 // GetParamStr copied from System (not exposed in interface section)
@@ -158,6 +181,7 @@ begin
   Result := P;
 end;
 
+// Cuts or pads S to exactly Width characters; a cut text ends with '...'
 function StrAlign(const S: string; Width: Integer; PadChar: Char = ' '): string;
 begin
   if Width <= 0 then
@@ -175,6 +199,7 @@ begin
     Result := S + StringOfChar(PadChar, Width - Length(S));
 end;
 
+// First line of Text, at most Chars characters; a cut text ends with '...'
 function TrimLines(const Text: string; Chars: Integer): string;
 var
   TrimPos: Integer;
@@ -196,6 +221,7 @@ begin
   end;
 end;
 
+// Same result as JCL StrTokenToStrings: clears List and splits S on Separator
 procedure SplitTokens(const S: string; Separator: Char; const List: TStrings);
 var
   Token: string;
@@ -213,30 +239,6 @@ end;
 // ============================================================================
 // TTableWriter - Unified table output writer to replace repetitive StrAlign calls
 // ============================================================================
-type
-  TColumn = record
-    Title: string;
-    Width: Integer;
-    AlignLeft: Boolean;
-  end;
-
-  TTableWriter = class
-  private
-    FColumns: array of TColumn;
-    FHeaderPrinted: Boolean;
-    FPageSize: Integer;
-    FLinesWritten: Integer;
-    procedure PrintHeader;
-    procedure PrintSeparator;
-    procedure CheckPageBreak;
-  public
-    constructor Create;
-    procedure AddColumn(const ATitle: string; AWidth: Integer; AAlignLeft: Boolean = True);
-    procedure WriteHeader;
-    procedure WriteRow(const AValues: array of string);
-    procedure WriteSeparator;
-    property PageSize: Integer read FPageSize write FPageSize default 20;
-  end;
 
 constructor TTableWriter.Create;
 begin

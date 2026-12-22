@@ -1689,6 +1689,7 @@ var
   GetUsers: TJVCSGetUsers;
   I: Integer;
   GetLockedModules: TJVCSGetLockedModules;
+  TableWriter: TTableWriter;
 begin
   Result := False;
   Count := LineParamCount(Line);
@@ -1727,36 +1728,37 @@ begin
     GetLockedModules.UserID := UserID;
     Connection.SendRequest(GetLockedModules);
     ShowLog(GetLockedModules);
-    for I := 0 to GetLockedModules.OutputItemCount - 1 do
-      with GetLockedModules.OutputItems[I] do
+    
+    // Use TTableWriter for formatted output
+    TableWriter := TTableWriter.Create;
+    try
+      TableWriter.AddColumn('ID', 8);
+      TableWriter.AddColumn('Module Path', 50);
+      TableWriter.AddColumn('Module Name', 30);
+      TableWriter.AddColumn('Version', 7);
+      TableWriter.AddColumn('Owner', 20);
+      TableWriter.AddColumn('Locked', 25);
+      TableWriter.PageSize := LinesPerPage;
+      TableWriter.WriteHeader;
+      
+      for I := 0 to GetLockedModules.OutputItemCount - 1 do
       begin
-        if I mod LinesPerPage = 0 then
+        with GetLockedModules.OutputItems[I] do
         begin
-          Writeln;
-          Write(StrAlign('ID', 8), ' ');
-          Write(StrAlign('Module Path', 50), ' ');
-          Write(StrAlign('Module Name', 30), ' ');
-          Write(StrAlign('Version', 7), ' ');
-          Write(StrAlign('Owner', 20), ' ');
-          Write(StrAlign('Locked', 25), ' ');
-          Writeln;
-          Write(StringOfChar('=', 8), ' ');
-          Write(StringOfChar('=', 50), ' ');
-          Write(StringOfChar('=', 30), ' ');
-          Write(StringOfChar('=', 7), ' ');
-          Write(StringOfChar('=', 20), ' ');
-          Write(StringOfChar('=', 25), ' ');
-          Writeln;
+          TableWriter.WriteRow([
+            IntToStr(ModuleID),
+            ModulePath,
+            ModuleName,
+            Format('%d.%d', [Version, Revision]),
+            Owner,
+            FmtStamp(LockedTimestamp)
+          ]);
         end;
-        Write(StrAlign(IntToStr(ModuleID), 8), ' ');
-        Write(StrAlign(ModulePath, 50), ' ');
-        Write(StrAlign(ModuleName, 30), ' ');
-        Write(StrAlign(Format('%d.%d', [Version, Revision]), 7), ' ');
-        Write(StrAlign(Owner, 20), ' ');
-        Write(StrAlign(FmtStamp(LockedTimestamp), 25), ' ');
-        Writeln;
       end;
-
+    finally
+      TableWriter.Free;
+    end;
+    
     Writeln;
     Result := True;
   finally
@@ -1778,6 +1780,7 @@ var
   bIncludeHidden: Boolean; //thu 30.10.2003
   bParamOk: Boolean; //thu 30.10.2003
   ii: Integer; //thu 30.10.2003
+  TableWriter: TTableWriter;
 begin
   Result := False;
   bDiffOnly := False;
@@ -1852,105 +1855,128 @@ begin
           Connection.SendRequest(GetLatestRevisions);
           ShowLog(GetLatestRevisions);
 
-          for I := 0 to GetLatestRevisions.OutputItemCount - 1 do
-          begin
-            if (GetLatestRevisions.OutputItems[I].ModulePath <> '') and
-              (GetLatestRevisions.OutputItems[I].ModuleName <> '') then
-            begin
-              LatestRevision := GetLatestRevisions.OutputItems[I];
-              for J := 0 to GetLatestRevisions.OutputItemCount - 1 do
-              begin
-                with GetLatestRevisions.OutputItems[J] do
-                begin
+          // Initialize TTableWriter for formatted output
+          TableWriter := TTableWriter.Create;
+          try
+            TableWriter.AddColumn('ID', 8);
+            TableWriter.AddColumn('File Path', 50);
+            TableWriter.AddColumn('File Name', 30);
+            TableWriter.AddColumn('Version', 7);
+            TableWriter.AddColumn('Out', 3);
+            TableWriter.AddColumn('Owner', 20);
+            TableWriter.AddColumn('Hid', 3);
+            TableWriter.AddColumn('Stamp', 5);
+            TableWriter.AddColumn('CRC', 5);
+            TableWriter.PageSize := LinesPerPage;
+            TableWriter.WriteHeader;
 
-                  if ModuleID = LatestRevision.ModuleID then
+            for I := 0 to GetLatestRevisions.OutputItemCount - 1 do
+            begin
+              if (GetLatestRevisions.OutputItems[I].ModulePath <> '') and
+                (GetLatestRevisions.OutputItems[I].ModuleName <> '') then
+              begin
+                LatestRevision := GetLatestRevisions.OutputItems[I];
+                for J := 0 to GetLatestRevisions.OutputItemCount - 1 do
+                begin
+                  with GetLatestRevisions.OutputItems[J] do
                   begin
-                    if (ModulePath = '') and (ModuleName = '') then
-                      ModuleFileName := ChangeFileExt(IncludeTrailingPathDelimiter(LatestRevision.ModulePath) +
-                        LatestRevision.ModuleName, RevisionExtension)
-                    else
-                      ModuleFileName := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName,
-                        RevisionExtension);
-                      if ((bDiffOnly) or (bNewOnly) or (bOldOnly)) then
-                      begin
-                        if (bDiffOnly) then
+
+                    if ModuleID = LatestRevision.ModuleID then
+                    begin
+                      if (ModulePath = '') and (ModuleName = '') then
+                        ModuleFileName := ChangeFileExt(IncludeTrailingPathDelimiter(LatestRevision.ModulePath) +
+                          LatestRevision.ModuleName, RevisionExtension)
+                      else
+                        ModuleFileName := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName,
+                          RevisionExtension);
+                        if ((bDiffOnly) or (bNewOnly) or (bOldOnly)) then
                         begin
-                          if ((FileExists(ModuleFileName)) and (not IsFileDirty(ModuleFileName, RevisionTimestamp))) then Continue
-                        end
-                        else
-                        if (bNewOnly) then
-                        begin
-                          if ((FileExists(ModuleFileName)) and (not (HowIsFileDirty(ModuleFileName, RevisionTimestamp) = 'N'))) then Continue
-                        end
-                        else
-                        if (bOldOnly) then
-                        begin
-                          if ((FileExists(ModuleFileName)) and (not (HowIsFileDirty(ModuleFileName, RevisionTimestamp) = 'O'))) then Continue
+                          if (bDiffOnly) then
+                          begin
+                            if ((FileExists(ModuleFileName)) and (not IsFileDirty(ModuleFileName, RevisionTimestamp))) then Continue
+                          end
+                          else
+                          if (bNewOnly) then
+                          begin
+                            if ((FileExists(ModuleFileName)) and (not (HowIsFileDirty(ModuleFileName, RevisionTimestamp) = 'N'))) then Continue
+                          end
+                          else
+                          if (bOldOnly) then
+                          begin
+                            if ((FileExists(ModuleFileName)) and (not (HowIsFileDirty(ModuleFileName, RevisionTimestamp) = 'O'))) then Continue
+                          end;
                         end;
-                      end;
-                    if J mod LinesPerPage = 0 then
-                    begin
-                      Writeln;
-                      Write(StrAlign('ID', 8), ' ');
-                      Write(StrAlign('File Path', 50), ' ');
-                      Write(StrAlign('File Name', 30), ' ');
-                      Write(StrAlign('Version', 7), ' ');
-                      Write(StrAlign('Out', 3), ' ');
-                      Write(StrAlign('Owner', 20), ' ');
-                      Write(StrAlign('Hid', 3), ' ');
-                      Write(StrAlign('Stamp', 5), ' ');
-                      Write(StrAlign('CRC', 5), ' ');
-                      Writeln;
-                      Write(StringOfChar('=', 8), ' ');
-                      Write(StringOfChar('=', 50), ' ');
-                      Write(StringOfChar('=', 30), ' ');
-                      Write(StringOfChar('=', 7), ' ');
-                      Write(StringOfChar('=', 3), ' ');
-                      Write(StringOfChar('=', 20), ' ');
-                      Write(StringOfChar('=', 3), ' ');
-                      Write(StringOfChar('=', 5), ' ');
-                      Write(StringOfChar('=', 5), ' ');
-                      Writeln;
-                    end;
-                    VersionListIndex := -1;
-                    for K := 0 to GetVersionList.OutputItemCount - 1 do
-                      if GetVersionList.OutputItems[K].ModuleID = ModuleID then
+                      VersionListIndex := -1;
+                      for K := 0 to GetVersionList.OutputItemCount - 1 do
+                        if GetVersionList.OutputItems[K].ModuleID = ModuleID then
+                        begin
+                          VersionListIndex := K;
+                          Break;
+                        end;
+                      
+                      // Build complete row with all 9 columns
+                      if VersionListIndex >= 0 then
+                        with GetVersionList.OutputItems[VersionListIndex] do
+                        begin
+                          if FileExists(ModuleFileName) then
+                            TableWriter.WriteRow([
+                              IntToStr(ModuleID),
+                              ExtractFilePath(ModuleFileName),
+                              ExtractFileName(ModuleFileName),
+                              Format('%d.%d', [Version, Revision]),
+                              IndicatorStrings[CheckedOut],
+                              Owner,
+                              IndicatorStrings[Hidden],
+                              HowIsFileDirty(ModuleFileName, RevisionTimestamp),
+                              IndicatorStrings[IsFileDirtyCRC(ModuleFileName, RevisionCRC32)]
+                            ])
+                          else
+                            TableWriter.WriteRow([
+                              IntToStr(ModuleID),
+                              ExtractFilePath(ModuleFileName),
+                              ExtractFileName(ModuleFileName),
+                              Format('%d.%d', [Version, Revision]),
+                              IndicatorStrings[CheckedOut],
+                              Owner,
+                              IndicatorStrings[Hidden],
+                              'N/A',
+                              'N/A'
+                            ]);
+                        end
+                      else
                       begin
-                        VersionListIndex := K;
-                        Break;
+                        if FileExists(ModuleFileName) then
+                          TableWriter.WriteRow([
+                            IntToStr(ModuleID),
+                            ExtractFilePath(ModuleFileName),
+                            ExtractFileName(ModuleFileName),
+                            Format('%d.%d', [Version, Revision]),
+                            '',
+                            '',
+                            '',
+                            HowIsFileDirty(ModuleFileName, RevisionTimestamp),
+                            IndicatorStrings[IsFileDirtyCRC(ModuleFileName, RevisionCRC32)]
+                          ])
+                        else
+                          TableWriter.WriteRow([
+                            IntToStr(ModuleID),
+                            ExtractFilePath(ModuleFileName),
+                            ExtractFileName(ModuleFileName),
+                            Format('%d.%d', [Version, Revision]),
+                            '',
+                            '',
+                            '',
+                            'N/A',
+                            'N/A'
+                          ]);
                       end;
-                    Write(StrAlign(IntToStr(ModuleID), 8), ' ');
-                    Write(StrAlign(ExtractFilePath(ModuleFileName), 50), ' ');
-                    Write(StrAlign(ExtractFileName(ModuleFileName), 30), ' ');
-                    Write(StrAlign(Format('%d.%d', [Version, Revision]), 7), ' ');
-                    if VersionListIndex >= 0 then
-                      with GetVersionList.OutputItems[VersionListIndex] do
-                      begin
-                        Write(StrAlign(IndicatorStrings[CheckedOut], 3), ' ');
-                        Write(StrAlign(Owner, 20), ' ');
-                        Write(StrAlign(IndicatorStrings[Hidden], 3), ' ');
-                      end
-                    else
-                    begin
-                      Write(StrAlign('', 3), ' ');
-                      Write(StrAlign('', 20), ' ');
-                      Write(StrAlign('', 3), ' ');
                     end;
-                    if FileExists(ModuleFileName) then
-                    begin
-                      Write(StrAlign(HowIsFileDirty(ModuleFileName, RevisionTimestamp), 5), ' ');
-                      Write(StrAlign(IndicatorStrings[IsFileDirtyCRC(ModuleFileName, RevisionCRC32)], 5), ' ');
-                    end
-                    else
-                    begin
-                      Write(StrAlign('N/A', 5), ' ');
-                      Write(StrAlign('N/A', 5), ' ');
-                    end;
-                    Writeln;
                   end;
                 end;
               end;
             end;
+          finally
+            TableWriter.Free;
           end;
 
           Writeln;
@@ -1973,6 +1999,7 @@ var
   Count: Integer;
   GetProjectInformation: TJVCSGetProjectInformation;
   I: Integer;
+  TableWriter: TTableWriter;
 begin
   Result := False;
   Count := LineParamCount(Line);
@@ -1983,35 +2010,35 @@ begin
       GetProjectInformation.ProjectID := 0; // retrieve information about all projects
       Connection.SendRequest(GetProjectInformation);
       ShowLog(GetProjectInformation);
-      for I := 0 to GetProjectInformation.OutputItemCount - 1 do
-        with GetProjectInformation.OutputItems[I] do
-        begin
-          if I mod LinesPerPage = 0 then
+
+      // Use TTableWriter for formatted output
+      TableWriter := TTableWriter.Create;
+      try
+        TableWriter.AddColumn('ID', 8);
+        TableWriter.AddColumn('Project Name', 30);
+        TableWriter.AddColumn('Created', 25);
+        TableWriter.AddColumn('Creator', 20);
+        TableWriter.AddColumn('Del', 3);
+        TableWriter.AddColumn('Description', 50);
+        TableWriter.PageSize := LinesPerPage;
+        TableWriter.WriteHeader;
+
+        for I := 0 to GetProjectInformation.OutputItemCount - 1 do
+          with GetProjectInformation.OutputItems[I] do
           begin
-            Writeln;
-            Write(StrAlign('ID', 8), ' ');
-            Write(StrAlign('Project Name', 30), ' ');
-            Write(StrAlign('Created', 25), ' ');
-            Write(StrAlign('Creator', 20), ' ');
-            Write(StrAlign('Del', 3), ' ');
-            Write(StrAlign('Description', 50), ' ');
-            Writeln;
-            Write(StringOfChar('=', 8), ' ');
-            Write(StringOfChar('=', 30), ' ');
-            Write(StringOfChar('=', 25), ' ');
-            Write(StringOfChar('=', 20), ' ');
-            Write(StringOfChar('=', 3), ' ');
-            Write(StringOfChar('=', 50), ' ');
-            Writeln;
+            TableWriter.WriteRow([
+              IntToStr(ProjectID),
+              ProjectName,
+              FmtStamp(Created),
+              CreatedBy,
+              IndicatorStrings[Deleted],
+              TrimLines(Description, 50)
+            ]);
           end;
-          Write(StrAlign(IntToStr(ProjectID), 8), ' ');
-          Write(StrAlign(ProjectName, 30), ' ');
-          Write(StrAlign(FmtStamp(Created), 25), ' ');
-          Write(StrAlign(CreatedBy, 20), ' ');
-          Write(StrAlign(IndicatorStrings[Deleted], 3), ' ');
-          Write(StrAlign(TrimLines(Description, 50), 50), ' ');
-          Writeln;
-        end;
+      finally
+        TableWriter.Free;
+      end;
+
       Writeln;
     finally
       FreeAndNil(GetProjectInformation);
