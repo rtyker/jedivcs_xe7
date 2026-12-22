@@ -142,6 +142,7 @@ uses
   , Classes
   , TZHandling
   , ConsoleText
+  , ConsoleOutput
   , JclFileUtils
   , Checksum
   , JVCSClasses
@@ -3672,7 +3673,10 @@ end;
 
 begin
   try
+    // Initialize Unicode console output (WriteConsoleW for proper accented chars in Wine/Windows)
+    InitConsoleOutput;
     // Set console code page to Windows-1252 (Western European) for proper accented character display
+    // Note: WriteConsoleW bypasses code page, but keep for any legacy Write/Writeln calls
     SetConsoleOutputCP(1252);
     SetConsoleCP(1252);
     SetConsoleTitle('JEDI VCS console client');

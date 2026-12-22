@@ -5,7 +5,7 @@ unit ConsoleText;
 interface
 
 uses
-  System.Classes, System.Generics.Collections;
+  System.Classes, System.Generics.Collections, ConsoleOutput;
 
 type
   TTableWriter = class
@@ -263,29 +263,31 @@ end;
 procedure TTableWriter.PrintHeader;
 var
   i: Integer;
+  Line: string;
 begin
+  Line := '';
   for i := 0 to High(FColumns) do
-    Write(StrAlign(FColumns[i].Title, FColumns[i].Width), ' ');
-  Writeln;
+    Line := Line + StrAlign(FColumns[i].Title, FColumns[i].Width) + ' ';
+  ConsoleWriteLine(Line);
   PrintSeparator;
 end;
 
 procedure TTableWriter.PrintSeparator;
 var
   i: Integer;
+  Line: string;
 begin
+  Line := '';
   for i := 0 to High(FColumns) do
-  begin
-    Write(StringOfChar('=', FColumns[i].Width), ' ');
-  end;
-  Writeln;
+    Line := Line + StringOfChar('=', FColumns[i].Width) + ' ';
+  ConsoleWriteLine(Line);
 end;
 
 procedure TTableWriter.CheckPageBreak;
 begin
   if (FLinesWritten > 0) and (FLinesWritten mod FPageSize = 0) then
   begin
-    Writeln;
+    ConsoleWriteLine('');
     PrintHeader;
   end;
 end;
@@ -303,17 +305,19 @@ procedure TTableWriter.WriteRow(const AValues: array of string);
 var
   i: Integer;
   val: string;
+  Line: string;
 begin
   CheckPageBreak;
+  Line := '';
   for i := 0 to High(AValues) do
   begin
     if i < Length(FColumns) then
       val := AValues[i]
     else
       val := '';
-    Write(StrAlign(val, FColumns[i].Width), ' ');
+    Line := Line + StrAlign(val, FColumns[i].Width) + ' ';
   end;
-  Writeln;
+  ConsoleWriteLine(Line);
   Inc(FLinesWritten);
 end;
 
