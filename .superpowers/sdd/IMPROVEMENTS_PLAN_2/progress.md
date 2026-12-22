@@ -6,7 +6,7 @@ Ruling: executar na árvore atual, branch main, sem worktree/commit — o reposi
 Ruling: os scripts do executing-plans são bash e este ambiente é PowerShell-only — ledger mantido à mão no mesmo formato — custo: nenhum.
 Ruling: conjunto desbloqueado = 3.7 e 3.8 — são os únicos itens com verificação local equivalente à que o plano exige (testes de equivalência das funções puras) — custo se errado: a regressão fim-a-fim continua pendente.
 
-Deferred (blocked or needs decision): 3.2 (exige comparação em FAT), 3.6 (exige regressão de saída), 3.12 (exige dados acentuados/regressão), 1.6/2.1/2.2/2.3/2.4 (servidor/medição), 1.17 (decisão), 3.11 restante/BRANCHING (decisão), 4.3 (depende das fases 0 e 1).
+Deferred (blocked or needs decision): 3.2 (exige comparação em FAT), 3.6 (exige regressão de saída), 3.12 (exige dados acentuados/regressão), 2.1/2.3/2.4 (servidor/medição), 1.17 (decisão), 3.11 restante/BRANCHING (decisão), 4.3 (depende das fases 0 e 1).
 
 Item 3.8: complete (sem commit, não pedido; tests: console\tests\testa.ps1 → 10556 verificações, 0 falhas; CRC idêntico ao Abbrevia em arquivos de 0, 1, 2, 255, 65535, 65536 e 65537 bytes; velocidade 8 MB x 10: 62-93 ms contra 188-266 ms; builds console/GUI/servidor OK).
 Item 3.7: complete (sem commit, não pedido; PathAddSeparator → IncludeTrailingPathDelimiter nos 23 usos, equivalência testada em 10 caminhos; StrTokenToStrings → SplitTokens em ConsoleText nos 2 usos, equivalência testada em 12 amostras; GetSizeOfFile e strAfter mantidos na JCL porque o XE7 não tem TFile.GetSize nem IndexOf case-insensitive; builds console/GUI/servidor OK).
@@ -35,5 +35,12 @@ Item 0.2 (Fase 0.2): **COMPLETE** (21/12/2026). Script de regressão `console/te
 - Baseline salvo em `compilados/regression_<timestamp>/`
 - Resultado: 15 PASS, 10 FAIL (falhas esperadas: getmodule/checkout/undocheckout precisam openproject prévio; syncproject falha pois blobs são dummy HEXTORAW('00') não ZIP válido)
 - Problema de encoding observado: acentos em descrições aparecem como `????` no output do console (item 3.12)
+
+Item 1.6 / 2.2: **COMPLETE** (21/12/2026). `CBroker.WaitForAnswer` agora respeita o timeout:
+- Loop usa tempo restante dinâmico (não mais 10ms fixo) — resolve 2.2 (latência desnecessária)
+- TimeOut > 0: espera até timeout, retorna FALSE, `FErrorMsg='Request timed out'`
+- TimeOut <= 0: espera infinita (comportamento legado mantido)
+- Testado: console tests 10837 PASS, server build OK, regressão 15 PASS / 10 FAIL
+- Commit: b0bad95
 
 Preparado: tools\EncryptSrvPassword.exe (gera o valor de Oracle8 NativeDBPassword) e tools\JVCSSrv.ini.template.
