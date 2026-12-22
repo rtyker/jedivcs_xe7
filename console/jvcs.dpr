@@ -158,7 +158,8 @@ uses
   , JVCSClientConsts
   , JVCSNewClientObj
   , JclStrings
-  , VCSCommon;
+  , VCSCommon
+  , System.Generics.Collections;
 
 const
   JVCSPrompt = 'jvcs> ';
@@ -818,7 +819,7 @@ var
   CheckoutItem: TGetCheckoutModuleOutputItem;
   ModID: Integer;
   ModuleIdx: Integer;
-  IdxList: TList;
+  IdxList: TList<Integer>;
   Idx: Integer;
   VersionIdx: Integer;
 begin
@@ -1030,7 +1031,7 @@ var
   CheckoutItem: TGetCheckoutModuleOutputItem;
   ModID: Integer;
   VersionIdx: Integer;
-  IdxList: TList;
+  IdxList: TList<Integer>;
   Idx: Integer;
   ModuleIdx: Integer;
 begin
@@ -1264,7 +1265,7 @@ var
   CheckoutOnlyModule: TJVCSCheckoutOnlyModule;
   StatusItem: TGetLatestRevisionsOutputItem;
   VersionIdx: Integer;
-  IdxList: TList;
+  IdxList: TList<Integer>;
   Idx: Integer;
   ModID: Integer;
 begin
@@ -1971,13 +1972,13 @@ var
   LinesWritten, ModulesSynced: Integer;
   LabelID: Integer;
   bFileDeleted, bHiddenModule, bHiddenCheckedOut: Boolean;
-  // Item 2.1: O(1) module lookup using simple parallel arrays (no Generics.Collections)
+  // Item 2.1: O(1) module lookup using simple parallel arrays with Generics.Collections
   UniqueModuleIDs: array of Integer;
-  ModuleIndexLists: array of TList;
+  ModuleIndexLists: array of TList<Integer>;
   ModuleIdx: Integer;
   VersionModuleToIndex: array of Integer; // ModuleID -> index in VersionList (-1 if not found)
   VersionIdx: Integer;
-  IdxList: TList;
+  IdxList: TList<Integer>;
   Idx: Integer;
   ModID: Integer;
 begin
@@ -2072,9 +2073,9 @@ begin
               SetLength(UniqueModuleIDs, ModuleIdx + 1);
               SetLength(ModuleIndexLists, ModuleIdx + 1);
               UniqueModuleIDs[ModuleIdx] := ModID;
-              ModuleIndexLists[ModuleIdx] := TList.Create;
+              ModuleIndexLists[ModuleIdx] := TList<Integer>.Create;
             end;
-            ModuleIndexLists[ModuleIdx].Add(Pointer(J));
+            ModuleIndexLists[ModuleIdx].Add(J);
           end;
 
           I := 0;
@@ -2535,7 +2536,7 @@ var
   bUseCRC: Boolean;
   bChangeROAttrib : Boolean;
   GetProjectGroupInformation: TJVCSGetProjectGroupInformation;
-  Projects: TList;
+  Projects: TList<Integer>;
   I: Integer;
   bParamOk: Boolean;  
   slProjectIdList: TStringList;
@@ -2591,14 +2592,14 @@ var
         begin
           Index := -1;
           for J := 0 to Projects.Count - 1 do
-            if Integer(Projects[J]) = ParentID then
+            if Projects[J] = ParentID then
             begin
               Index := J;
               Break;
             end;
           if Index = -1 then
           begin
-            Projects.Add(Pointer(ParentID));
+            Projects.Add(ParentID);
             //Writeln(ParentID);
           end;
         end;
@@ -2672,7 +2673,7 @@ begin
     try
       Connection.SendRequest(GetProjectGroupInformation);
       ShowLog(GetProjectGroupInformation);
-      Projects := TList.Create;
+      Projects := TList<Integer>.Create;
       try
         GetProjectGroupParent;
         //0 is valid here!
@@ -2693,13 +2694,13 @@ begin
             slProjectIdList := TStringList.Create;
             try
               for I := 0 to Pred(Projects.Count) do
-                if not internGetProjectCrossRef(Integer(Projects[I]), slProjectIdList) then
+                if not internGetProjectCrossRef(Projects[I], slProjectIdList) then
                 begin
                   Exit; //!!
                 end;
               for I := 0 to Pred(slProjectIdList.Count) do
-                if Projects.IndexOf(Pointer(StrToInt(slProjectIdList[I]))) = -1 then
-                  Projects.Add(Pointer(StrToInt(slProjectIdList[I])));
+                if Projects.IndexOf(StrToInt(slProjectIdList[I])) = -1 then
+                  Projects.Add(StrToInt(slProjectIdList[I]));
             finally
               FreeAndNil(slProjectIdList);
             end;

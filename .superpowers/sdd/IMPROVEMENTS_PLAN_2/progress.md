@@ -81,6 +81,14 @@ Item 3.2: **COMPLETE** (22/12/2026). Modernização das funções de data/hora U
 - Adicionado `System.IOUtils` ao uses
 - `IsUTCVolume` mantido para compatibilidade (não mais usado internamente)
 - Build console/servidor OK, testes 10837 PASS, regressão 15 PASS / 10 FAIL
-- Commit: (próximo)
+- Commit: af7b5d1
+
+Item 3.3: **COMPLETE** (22/12/2026). Introdução de generics (TList<T>, TDictionary<K,V>) em `jvcs.dpr`:
+- Substituído `TList` (ponteiros) por `TList<Integer>` em `IdxList`, `ModuleIndexLists`, `Projects`
+- `Projects` agora é `TList<Integer>` em vez de `TList` com ponteiros
+- Adicionado `System.Generics.Collections` ao uses
+- Casts perigosos removidos (Integer ↔ Pointer)
+- Build OK, testes 10837 PASS, regressão 15 PASS / 10 FAIL
+- Commit: (este)
 
 Preparado: tools\EncryptSrvPassword.exe (gera o valor de Oracle8 NativeDBPassword) e tools\JVCSSrv.ini.template.
