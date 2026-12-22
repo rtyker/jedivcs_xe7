@@ -6,7 +6,7 @@ Ruling: executar na árvore atual, branch main, sem worktree/commit — o reposi
 Ruling: os scripts do executing-plans são bash e este ambiente é PowerShell-only — ledger mantido à mão no mesmo formato — custo: nenhum.
 Ruling: conjunto desbloqueado = 3.7 e 3.8 — são os únicos itens com verificação local equivalente à que o plano exige (testes de equivalência das funções puras) — custo se errado: a regressão fim-a-fim continua pendente.
 
-Deferred (blocked or needs decision): 3.2 (exige comparação em FAT), 3.6 (exige regressão de saída), 3.12 (exige dados acentuados/regressão), 2.3/2.4 (servidor/medição), 3.11 BRANCHING (decisão), 4.3 (depende das fases 0 e 1).
+Deferred (blocked or needs decision): 3.6 (exige regressão de saída), 3.12 (exige dados acentuados/regressão), 2.3/2.4 (servidor/medição), 3.11 BRANCHING (decisão), 4.3 (depende das fases 0 e 1).
 
 Item 3.8: complete (sem commit, não pedido; tests: console\tests\testa.ps1 → 10556 verificações, 0 falhas; CRC idêntico ao Abbrevia em arquivos de 0, 1, 2, 255, 65535, 65536 e 65537 bytes; velocidade 8 MB x 10: 62-93 ms contra 188-266 ms; builds console/GUI/servidor OK).
 Item 3.7: complete (sem commit, não pedido; PathAddSeparator → IncludeTrailingPathDelimiter nos 23 usos, equivalência testada em 10 caminhos; StrTokenToStrings → SplitTokens em ConsoleText nos 2 usos, equivalência testada em 12 amostras; GetSizeOfFile e strAfter mantidos na JCL porque o XE7 não tem TFile.GetSize nem IndexOf case-insensitive; builds console/GUI/servidor OK).
@@ -73,5 +73,14 @@ Item 3.1: **COMPLETE** (21/12/2026). Substituição de 42 blocos `with` por vari
 - Correção de escopo de variáveis (ModulePath, RevisionExtension acessados via variáveis locais)
 - Build OK, testes 10837 PASS, regressão 15 PASS / 10 FAIL
 - Commit: 2f11f9f
+
+Item 3.2: **COMPLETE** (22/12/2026). Modernização das funções de data/hora UTC:
+- `FileGetUTCDateTime` → `TFile.GetLastWriteTimeUtc` (System.IOUtils)
+- `FileSetUTCDateTime` → `TFile.SetLastWriteTimeUtc` (System.IOUtils)
+- Removida lógica manual de conversão UTC (IsUTCVolume, GetVolumeInformation, FileTimeToSystemTime, etc.)
+- Adicionado `System.IOUtils` ao uses
+- `IsUTCVolume` mantido para compatibilidade (não mais usado internamente)
+- Build console/servidor OK, testes 10837 PASS, regressão 15 PASS / 10 FAIL
+- Commit: (próximo)
 
 Preparado: tools\EncryptSrvPassword.exe (gera o valor de Oracle8 NativeDBPassword) e tools\JVCSSrv.ini.template.

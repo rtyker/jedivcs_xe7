@@ -5,7 +5,7 @@ unit JVCSClientFunctions;
 interface
 
 uses
-  SysUtils, System.Classes, Windows, System.Math;
+  SysUtils, System.Classes, Windows, System.Math, System.IOUtils;
 
 type
   TJVCSCompareFileTimeStampResult = (cmptsresFileNotFound, cmptsresEqual, cmptsresNewer, cmptsresOlder);
@@ -80,60 +80,23 @@ end;
 
 // -----------------------------------------------------------------------------
 function FileSetUTCDateTime(const FileName: string; UTCDateTime: TDateTime): Boolean;
-var
-  Handle: THandle;
-  SysTime: TSystemTime;
-  FileTime: TFileTime;
-  UTC: Boolean;
 begin
-  Result := False;
-
-  Handle := FileOpen(FileName, fmOpenWrite);
-  if Handle = THandle(-1) then
-    Exit;
   try
-    UTC := IsUTCVolume(FileName);
-    if not UTC then
-      UTCDateTime := GMTDT2LocalDT(UTCDateTime);
-    SysUtils.DateTimeToSystemTime(UTCDateTime, SysTime);
-    if Windows.SystemTimeToFileTime(SysTime, FileTime) then
-    begin
-      if not UTC then
-        Windows.LocalFileTimeToFileTime(FileTime, FileTime);
-      Result := SetFileTime(Handle, nil, nil, @FileTime);
-    end;
-  finally
-    FileClose(Handle);
+    TFile.SetLastWriteTimeUtc(FileName, UTCDateTime);
+    Result := True;
+  except
+    Result := False;
   end;
 end;
 
 // -----------------------------------------------------------------------------
 function FileGetUTCDateTime(const FileName: string): TDateTime;
-var
-  Handle: THandle;
-  SysTime: TSystemTime;
-  FindData: TWin32FindData;
-  UTC: Boolean;
 begin
-  Handle := FindFirstFile(PChar(FileName), FindData);
-  if Handle <> INVALID_HANDLE_VALUE then
-  begin
-    Windows.FindClose(Handle);
-    if (FindData.dwFileAttributes and FILE_ATTRIBUTE_DIRECTORY) = 0 then
-    begin
-      UTC := IsUTCVolume(FileName);
-      if not UTC then
-        Windows.FileTimeToLocalFileTime(FindData.ftLastWriteTime, FindData.ftLastWriteTime);
-      if Windows.FileTimeToSystemTime(FindData.ftLastWriteTime, SysTime) then
-      begin
-        Result := SysUtils.SystemTimeToDateTime(SysTime);
-        if not UTC then
-          Result := LocalDT2GMTDT(Result);
-        Exit;
-      end;
-    end;
+  try
+    Result := TFile.GetLastWriteTimeUtc(FileName);
+  except
+    Result := -1;
   end;
-  Result := -1;
 end;
 
 // -----------------------------------------------------------------------------
