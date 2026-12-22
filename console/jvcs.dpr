@@ -328,6 +328,81 @@ procedure CheckOpenProject; forward;
 procedure CheckRequiredLibs; forward;
 function CheckGetLabelID(const ALabel: string): Integer; forward;
 
+type
+  TSyncOptions = record
+    UseCRC: Boolean;
+    ChangeROAttrib: Boolean;
+    WithCross: Boolean;
+    ByLabel: Boolean;
+    LabelName: string;
+    HandleHiddenModules: THandleHiddenModules;
+    ExtExitCode: Boolean;
+    NoPrompt: Boolean;
+  end;
+
+function ParseSyncOptions(const Line: string; var Options: TSyncOptions): Boolean;
+var
+  ii, Count: Integer;
+  S: string;
+  bParamOk: Boolean;
+begin
+  Result := False;
+  Options.UseCRC := False;
+  Options.ChangeROAttrib := False;
+  Options.WithCross := False;
+  Options.ByLabel := False;
+  Options.LabelName := '';
+  Options.HandleHiddenModules := hmodIgnore;
+  Options.ExtExitCode := False;
+  Options.NoPrompt := False;
+
+  Count := LineParamCount(Line);
+  if Count < 2 then
+    Exit;
+
+  bParamOk := True;
+  for ii := 3 to LineParamCount(Line) do
+  begin
+    bParamOk := True;
+    S := LineParamStr(Line, ii);
+    if AnsiCompareText(S, 'noprompt') = 0 then
+      Options.NoPrompt := True
+    else
+    if AnsiCompareText(S, 'stamp') = 0 then
+      Options.UseCRC := False
+    else
+    if AnsiCompareText(S, 'crc') = 0 then
+      Options.UseCRC := True
+    else
+    if AnsiCompareText(S, 'RO') = 0 then
+      Options.ChangeROAttrib := True
+    else
+    if AnsiCompareText(S, 'crossref') = 0 then
+      Options.WithCross := True
+    else
+    if AnsiCompareText(S, 'includehidden') = 0 then
+      Options.HandleHiddenModules := hmodInclude
+    else
+    if AnsiCompareText(S, 'deletehidden') = 0 then
+      Options.HandleHiddenModules := hmodDelete
+    else
+    if AnsiCompareText(S, 'extexitcode') = 0 then
+      Options.ExtExitCode := True
+    else
+    if Pos('label=', AnsiLowerCase(S)) = 1 then
+    begin
+      Options.ByLabel := True;
+      Options.LabelName := Copy(S, 7, Length(S) - 6);
+    end
+    else
+      bParamOk := False;
+    if not bParamOk then
+      Break;
+  end;
+
+  Result := bParamOk;
+end;
+
 function CmdProcOpenProject(const Line: string; var ExtExitCode: Integer): Boolean; forward;
 function CmdProcCheckinModule(const Line: string; var ExtExitCode: Integer): Boolean; forward;
 function CmdProcCheckoutModule(const Line: string; var ExtExitCode: Integer): Boolean; forward;
@@ -2405,80 +2480,15 @@ end;
 
 function CmdProcSyncProject(const Line: string; var ExtExitCode: Integer): Boolean;
 var
-  Count, ii: Integer;
-  S: string;
-  bParamOk: Boolean;
+  Options: TSyncOptions;
   slProjectIdList: TStringList;
-  bUseCRC: Boolean;
-  bChangeROAttrib : Boolean;
-  bWithCross: Boolean;
-  bByLabel: Boolean;
-  handleHiddenModules: THandleHiddenModules;
-  sLabel: string;
-  bExtExitCode, bAllUpToDate: Boolean;
   SyncResult: TSyncResult;
+  bAllUpToDate: Boolean;
+  ii: Integer;
 begin
   Result := False;
 
-  bUseCRC := False;
-  bWithCross := False;
-  bChangeROAttrib := False;
-  bByLabel := False;
-  bExtExitCode := False;
-  bAllUpToDate := True;
-  handleHiddenModules := hmodIgnore;
-
-  Count := LineParamCount(Line);
-  if not (Count in [2..8]) then  //thu 30.10.2003
-    Exit;
-  S := LineParamStr(Line, 2);
-  ProjectID := StrToIntDef(S, -1);
-  if ProjectID = -1 then
-    ProjectName := S
-  else
-    ProjectName := ''; // by id: do not keep the name of a previously opened project
-
-  bParamOk := True;
-  for ii := 3 to Count do
-  begin
-    bParamOk := True;
-    S := LineParamStr(Line, ii);
-    if AnsiCompareText(S, 'noprompt') = 0 then
-      SyncNoPrompt := True
-    else
-    if AnsiCompareText(S, 'stamp') = 0 then
-      bUseCRC := False
-    else
-    if AnsiCompareText(S, 'crc') = 0 then
-      bUseCRC := True
-    else
-    if AnsiCompareText(S, 'RO') = 0 then
-      bChangeROAttrib := True
-    else
-    if AnsiCompareText(S, 'crossref') = 0 then
-      bWithCross := True
-    else
-    if AnsiCompareText(S, 'includehidden') = 0 then
-      handleHiddenModules := hmodInclude
-    else
-    if AnsiCompareText(S, 'deletehidden') = 0 then
-      handleHiddenModules := hmodDelete
-    else
-    if AnsiCompareText(S, 'extexitcode') = 0 then
-      bExtExitCode := True
-    else
-    if Pos('label=', AnsiLowerCase(S)) = 1 then
-    begin
-      bByLabel := True;
-      sLabel := Copy(S, 7, Length(S) - 6);
-    end
-    else
-      bParamOk := False;
-    if not bParamOk then
-      Break;
-  end;
-
-  if not bParamOk then
+  if not ParseSyncOptions(Line, Options) then
     Exit;
 
   Result := True;
@@ -2488,7 +2498,7 @@ begin
       CheckOpenProject;
       // add root projectid
       slProjectIdList.Add(IntToStr(ProjectID));
-      if bWithCross then
+      if Options.WithCross then
       begin
         if not internGetProjectCrossRef(ProjectID, slProjectIdList) then
         begin
@@ -2496,25 +2506,26 @@ begin
         end;
       end;
 
+      bAllUpToDate := True;
       // now we have the list of all projectid's to syncronize
       for ii := 0 to slProjectIdList.Count-1 do
       begin
         ProjectID := StrToInt(slProjectIdList[ii]);
 
         SyncResult := internSyncOneProject( ProjectID
-                                          , bUseCRC
-                                          , bChangeROAttrib
-                                          , SyncNoPrompt
-                                          , bByLabel
-                                          , sLabel
-                                          , handleHiddenModules
+                                          , Options.UseCRC
+                                          , Options.ChangeROAttrib
+                                          , Options.NoPrompt
+                                          , Options.ByLabel
+                                          , Options.LabelName
+                                          , Options.HandleHiddenModules
                                           );
 
         if (SyncResult = srSynced) and bAllUpToDate then
           bAllUpToDate := False;
       end;
 
-      if bExtExitCode and bAllUpToDate then
+      if Options.ExtExitCode and bAllUpToDate then
         ExtExitCode := ExitCodeAllUpToDate;
     finally
       FreeAndNil(slProjectIdList);
