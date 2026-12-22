@@ -143,7 +143,6 @@ uses
   , TZHandling
   , ConsoleText
   , JclFileUtils
-  , Registry
   , Checksum
   , JVCSClasses
   {$IFDEF BRANCHING}
@@ -519,89 +518,35 @@ const
 );
 
 
-//Todo Change from registry to server based property values (>=2.50)
+// Unified with GetAlwaysWritableFileTypes from JVCSClientFunctions
+// Sets readonly on main file and family members, except for always-writable extensions
 procedure SetVCSReadOnlyFile(const sFile, sFamilyExtensions: string);
-const
-  cDefWritableFiles = '*.prl;*.pcr;*.dof;*.dpr;*.res;*.fvc;*.dpk;*.dsk;*.cfg;*.todo';
 var
   ii: Integer;
-  sNotReadOnlyFilter: string;
-  sBaseRegistryKey: string;
   slFamilyExtensions: TStringList;
   sProcessFile: string;
   sExt: string;
-  bReadOnlyFlag: Boolean;
+  bReadOnly: Boolean;
 begin
-  // Defaults
-  sBaseRegistryKey := '';
-  sNotReadOnlyFilter := cDefWritableFiles;
-  // get JEDIVCS base key
-  with TRegistry.Create do
-  begin
-    rootKey := HKEY_CURRENT_USER;
-    try
-      if OpenKeyReadOnly('Software\JEDI\JEDIVCS') then
-      begin
-        if ValueExists('BaseRegistryKey') then
-        begin
-          sBaseRegistryKey := ReadString('BaseRegistryKey');
-        end;
-        CloseKey;
-      end;
-    finally
-      Free;
-    end; // try finally
-  end;
+  sProcessFile := sFile;
+  slFamilyExtensions := TStringList.Create;
+  try
+    slFamilyExtensions.Duplicates := dupIgnore;
+    SplitTokens(AnsiLowerCase(sFamilyExtensions), ';', slFamilyExtensions);
 
-  if sBaseRegistryKey <> '' then
-  begin
-    // Get fileextensions for always writeable files
-    with TRegistry.Create do
+    // Main file: readonly if NOT in always-writable list
+    bReadOnly := not IsFileTypeAlwaysWritable(ExtractFileExt(sFile));
+    FileSetReadOnlyAttribute(sProcessFile, bReadOnly);
+
+    // Family members: readonly if NOT in always-writable list
+    for ii := 0 to slFamilyExtensions.Count - 1 do
     begin
-      rootKey := HKEY_CURRENT_USER;
-      try
-        if OpenKeyReadOnly(sBaseRegistryKey + '\Version Control\JEDIVCS\Options\AddFilters') then
-        begin
-          if ValueExists('Writeable Files') then
-          begin
-            sNotReadOnlyFilter := ReadString('Writeable Files');
-          end;
-          CloseKey;
-        end;
-      finally
-        Free;
-      end; // try finally
-    end; // with Reg do begin
-
-    // prepare action
-    sProcessFile := sFile;
-    slFamilyExtensions := TStringList.Create;
-    try
-      slFamilyExtensions.Duplicates := dupIgnore;
-      SplitTokens(AnsiLowerCase(sFamilyExtensions), ';', slFamilyExtensions);
-
-      // Set file readonly if extension not matching always writable files
-      bReadOnlyFlag := not MatchWithFilter(ExtractFileName(sFile), sNotReadOnlyFilter);
-      // set parent ro-attrib
-      FileSetReadOnlyAttribute(sProcessFile, bReadOnlyFlag);
-      // process 'childs'
-      for ii := 0 to slFamilyExtensions.Count-1 do
-      begin
-        sExt := ExtractFileExt(slFamilyExtensions[ii]);
-        FileSetReadOnlyAttribute(ChangeFileExt(sProcessFile,sExt), bReadOnlyFlag);
-      end;
-
-      // now set always writeable files to RW
-      SplitTokens(AnsiLowerCase(sNotReadOnlyFilter), ';', slFamilyExtensions);
-      for ii := 0 to slFamilyExtensions.Count-1 do
-      begin
-        sExt := ExtractFileExt(slFamilyExtensions[ii]);
-        FileSetReadOnlyAttribute(ChangeFileExt(sProcessFile,sExt), bReadOnlyFlag);
-      end;
-
-    finally
-      FreeAndNil(slFamilyExtensions);
+      sExt := ExtractFileExt(slFamilyExtensions[ii]);
+      bReadOnly := not IsFileTypeAlwaysWritable(sExt);
+      FileSetReadOnlyAttribute(ChangeFileExt(sProcessFile, sExt), bReadOnly);
     end;
+  finally
+    FreeAndNil(slFamilyExtensions);
   end;
 end;
 
@@ -3237,6 +3182,9 @@ begin
   if Count > 0 then
   begin
     S := LineParamStr(Line, 1);
+    { na linha de comando a acao pode vir com prefixo - ou / }
+    if (Length(S) > 1) and (S[1] in SwitchChars) then
+      Delete(S, 1, 1);
     CmdIndex := -1;
     for I := Low(Commands) to High(Commands) do
       with Commands[I] do

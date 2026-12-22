@@ -82,7 +82,7 @@ do protocolo (`GET_TODO_FILTER`, `ADD_UPDATE_TODO_ENTRIES`, ...), não pendênci
 
 - ~~Fase 0 do plano 2 (rede de segurança e regressão por comando)~~ **CONCLUÍDA** (21/12/2026)
 - ~~1.6 e 2.2 (tempo limite e espera da resposta)~~ **CONCLUÍDA** (21/12/2026) — `CBroker.WaitForAnswer` com timeout dinâmico
-- 1.17 (`SetVCSReadOnlyFile`: decidir qual configuração vale).
+- ~~1.17 (`SetVCSReadOnlyFile`)~~ **CONCLUÍDA** (21/12/2026) — unificada com `GetAlwaysWritableFileTypes`, registry removido
 - 2.1, 2.3 e 2.4 (desempenho do sync: medir antes e depois).
 - 3.1, 3.2, 3.3, 3.5 a 3.8 e 3.12 (refatorações maiores; exigem a regressão da Fase 0).
 - 4.3 (dividir o `jvcs.dpr` em units; depende das fases 0 e 1).
