@@ -29,7 +29,7 @@ type
     TSendResponseToClient = procedure (Dest     : TObject;
                                        ORB      : TRequestBroker;
                                        Status   : Integer;
-                                       Response : PChar;
+                                       Response : PAnsiChar;
                                        Len      : Integer) of object;
 
     TORBData = record
@@ -135,7 +135,7 @@ type
         destructor  Destroy; override; 
         {:The ORB (Object Request Broker, TRequestBroker component) call this
           method to pass a request from the client to the server object. }
-        procedure GiveRequest(RqBuffer : PChar; RqLength : Integer); virtual;
+        procedure GiveRequest(RqBuffer : PAnsiChar; RqLength : Integer); virtual;
         {:The ORB (Object Request Broker, TRequestBroker component) call this
           method when the server object must be initialized. This is done only
           ONCE per server run. This procedure can be overriden to place any
@@ -164,11 +164,11 @@ type
           TServerObject to handle those incomming datagrams. }
         procedure DatagramAvailable(Sender          : TObject;
                                     const DGramType : String;
-                                    Data            : PChar;
+                                    Data            : PAnsiChar;
                                     DataLen         : Integer); virtual;
         {:Call SendDatagram to send a datagram back to the client. }
         procedure SendDatagram(const DGramType : String;
-                               Data            : PChar;
+                               Data            : PAnsiChar;
                                Size            : Integer);
         {:Call SendDatagramString to send a single string as a single
           datagram to the client. }
@@ -255,7 +255,7 @@ type
                                 CliWSocket     : TObject) of object;
     TAnonimousSendDatagram = procedure (CliWSocket      : TObject;
                                         const DGramType : String;
-                                        Data            : PChar;
+                                        Data            : PAnsiChar;
                                         DataLen         : Integer) of object;
 
     { The RequestBroker maintains a TList with TDispatchObject }
@@ -318,11 +318,11 @@ type
           You can overrie this method if you like to have a more complex headder
           for example to pass more info from the client to the server. }
         procedure CrackHeader(
-            RqBuffer         : PChar;       { Given request buffer       }
+            RqBuffer         : PAnsiChar;   { Given request buffer       }
             RqLength         : Integer;     { Given request length       }
             Tag              : TObject;     { CliWSocket                 }
             var FunctionCode : String;      { Returned function code     }
-            var ParamPtr     : PChar;       { Returned parameters start  }
+            var ParamPtr     : PAnsiChar;   { Returned parameters start  }
             var ParamLen     : LongInt      { Returned parameters length }
             ); virtual;
         procedure   TriggerObjCreate(ServerObject : TServerObject); virtual;
@@ -351,7 +351,7 @@ type
           all the work: creack header, find and instanciate server object,
           execute server object code and send result back to the client. }
         procedure   BrokeRequest(Sender   : TObject;
-                                 RqBuffer : PChar;
+                                 RqBuffer : PAnsiChar;
                                  RqLength : Integer;
                                  Tag      : TObject;
                                  SendResp : TSendResponseToClient);
@@ -515,7 +515,7 @@ end;
 
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
-procedure TServerObject.GiveRequest(RqBuffer : PChar; RqLength : Integer);
+procedure TServerObject.GiveRequest(RqBuffer : PAnsiChar; RqLength : Integer);
 begin
     FRequestBuffer.DataBuffer      := RqBuffer;
     FRequestBuffer.DataBufferSize  := RqLength;
@@ -573,7 +573,7 @@ end;
 procedure TServerObject.DatagramAvailable(
     Sender          : TObject;
     const DGramType : String;
-    Data            : PChar;
+    Data            : PAnsiChar;
     DataLen         : Integer);
 begin
 end;
@@ -583,7 +583,7 @@ end;
 { Call this procedure to send a datagram to the client.                     }
 procedure TServerObject.SendDatagram(
     const DGramType : String;
-    Data            : PChar;
+    Data            : PAnsiChar;
     Size            : Integer);
 begin
     if Assigned(RequestBroker) and
@@ -598,7 +598,7 @@ procedure TServerObject.SendDatagramString(
     const DGramType : String;
     const S         : String);
 begin
-    SendDatagram(DGramType, PChar(S), Length(S));
+    SendDatagram(DGramType, PAnsiChar(AnsiString(S)), Length(S));
 end;
 
 
@@ -898,21 +898,25 @@ end;
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
 { Extract the function code and separate parameters from header             }
 procedure TRequestBroker.CrackHeader(
-    RqBuffer         : PChar;       { Given request buffer       }
+    RqBuffer         : PAnsiChar;   { Given request buffer       }
     RqLength         : Integer;     { Given request length       }
     Tag              : TObject;     { CliWSocket                 }
     var FunctionCode : String;      { Returned function code     }
-    var ParamPtr     : PChar;       { Returned parameters start  }
+    var ParamPtr     : PAnsiChar;   { Returned parameters start  }
     var ParamLen     : LongInt);    { Returned parameters length }
 var
     I : LongInt;
+    AnsiCode : AnsiString;
 begin
     { The first word is the object name }
     I := 0;
     while (I < RqLength) and (RqBuffer[I] <> ' ') do
         Inc(I);
-    SetLength(FunctionCode, I);
-    Move(RqBuffer^, FunctionCode[1], I);
+    { Em XE7 String e UnicodeString: copiar bytes para AnsiString antes de converter }
+    SetLength(AnsiCode, I);
+    if I > 0 then
+        Move(RqBuffer^, AnsiCode[1], I);
+    FunctionCode := String(AnsiCode);
 
     { Skip spaces }
     while (I < RqLength) and (RqBuffer[I] = ' ') do
@@ -927,14 +931,14 @@ end;
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
 procedure TRequestBroker.BrokeRequest(
     Sender   : TObject;                 { TAppServer }
-    RqBuffer : PChar;
+    RqBuffer : PAnsiChar;
     RqLength : Integer;
     Tag      : TObject;                 { CliWSocket }
     SendResp : TSendResponseToClient);
 var
     Item         : Integer;
     FunctionCode : String;
-    ParamPtr     : PChar;
+    ParamPtr     : PAnsiChar;
     ParamLen     : LongInt;
     Dispatch     : PDispatchObject;
     ServerObject : TServerObject;
@@ -1109,6 +1113,9 @@ end;
 
 
 {* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *}
+
+initialization
+    RegisterClass(TRequestBroker);
 
 end.
 

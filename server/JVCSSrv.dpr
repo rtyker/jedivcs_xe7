@@ -82,11 +82,6 @@ program JVCSSrv;
 {$IFNDEF NTSERVICESRV}
 
 uses
-  {$ifndef FPC}
-  FastMM4,
-  FastMove,
-  FastcodeCompareText,
-  {$endif}
   Windows,
   Forms,
   SysUtils,
@@ -126,6 +121,11 @@ uses
   SrvCustomSrvOBJ in 'SrvCustomSrvOBJ.pas',
   SrvUDRec in 'SrvUDRec.pas',
   ServerCryptInt in '..\crypt\ServerCryptInt.pas',
+  FireDAC.VCLUI.Wait,
+  FireDAC.VCLUI.Error,
+  FireDAC.Stan.Async,
+  FireDAC.Stan.Pool,
+  FireDAC.Stan.Expr,
   SrvOBJMain in 'SrvOBJMain.pas',
   SrvOBJReport in 'SrvOBJReport.pas',
   SrvOBJProjects in 'SrvOBJProjects.pas',
@@ -135,8 +135,8 @@ uses
   SrvOBJBugTrack in 'SrvOBJBugTrack.pas',
   EnumServices in 'EnumServices.pas',
   JVCSForms in '..\common\JVCSForms.pas',
-  JVCSBaseAboutDialog in '..\common\JVCSBaseAboutDialog.pas' {JVCSBaseAboutDlg},
-  JVCSServerFunctions in '..\common\server\JVCSServerFunctions.pas',
+  JVCSBaseAboutDialog in 'JVCSBaseAboutDialog.pas' {JVCSBaseAboutDlg},
+  JVCSServerFunctions in 'JVCSServerFunctions.pas',
   JVCSFunctions in '..\common\JVCSFunctions.pas'
   {$endif};
 
@@ -145,12 +145,6 @@ uses
 uses
   // Modified by F. Libaud
   // --MG
-  {$IFNDEF DEFAULTMM}
-  {$IFDEF DELPHI6_UP}
-  FastMove,
-  FastcodeCompareText,
-  {$ENDIF DELPHI6_UP}
-  {$ENDIF ~DEFAULTMM}
   {$ifdef LCL}
   DaemonApp,
   {$else}
@@ -164,7 +158,7 @@ uses
   {$else}
   VCScommon in '..\common\vcscommon.pas',
   SrvServiceUnit in 'SrvServiceUnit.pas' {FreeVCSService: TService},
-  JVCSServerFunctions in '..\common\server\JVCSServerFunctions.pas',
+  JVCSServerFunctions in 'JVCSServerFunctions.pas',
   JVCSFunctions in '..\common\JVCSFunctions.pas'
   {$endif};
 

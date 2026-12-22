@@ -1,0 +1,39 @@
+# SDD ledger — plan: T:\projetos\jvcs_from_source\jvcs_xe7_sourcecode\console\IMPROVEMENTS_PLAN_2.md
+
+Setup: plano lido (2026-12-21). Não há spec separada: o próprio plano é a autoridade. Ledger iniciado no diretório do workspace deste plano.
+
+Ruling: executar na árvore atual, branch main, sem worktree/commit — o repositório já trabalha em main, o usuário pediu execução imediata e o plano manda commitar só quando pedido — custo se errado: as mudanças dividem a árvore já suja com alterações não relacionadas.
+Ruling: os scripts do executing-plans são bash e este ambiente é PowerShell-only — ledger mantido à mão no mesmo formato — custo: nenhum.
+Ruling: conjunto desbloqueado = 3.7 e 3.8 — são os únicos itens com verificação local equivalente à que o plano exige (testes de equivalência das funções puras) — custo se errado: a regressão fim-a-fim continua pendente.
+
+Deferred (blocked or needs decision): 3.2 (exige comparação em FAT), 3.6 (exige regressão de saída), 3.12 (exige dados acentuados/regressão), 1.6/2.1/2.2/2.3/2.4 (servidor/medição), 1.17 (decisão), 3.11 restante/BRANCHING (decisão), 4.3 (depende das fases 0 e 1).
+
+Item 3.8: complete (sem commit, não pedido; tests: console\tests\testa.ps1 → 10556 verificações, 0 falhas; CRC idêntico ao Abbrevia em arquivos de 0, 1, 2, 255, 65535, 65536 e 65537 bytes; velocidade 8 MB x 10: 62-93 ms contra 188-266 ms; builds console/GUI/servidor OK).
+Item 3.7: complete (sem commit, não pedido; PathAddSeparator → IncludeTrailingPathDelimiter nos 23 usos, equivalência testada em 10 caminhos; StrTokenToStrings → SplitTokens em ConsoleText nos 2 usos, equivalência testada em 12 amostras; GetSizeOfFile e strAfter mantidos na JCL porque o XE7 não tem TFile.GetSize nem IndexOf case-insensitive; builds console/GUI/servidor OK).
+Final review: subagente general → Ready to merge: Yes; sem Critical/Important.
+Final: correction (3.7): TStringHelper.Split é equivalente a StrTokenToStrings no XE7 (não gera token após separador final); os 2 usos foram trocados e testados.
+Final: minor (deferred): comparar também o CRC do arquivo de 8 MB no teste; hoje ele só mede tempo (ConsoleTests.dpr).
+Final: minor (deferred): renomear TestNativeReplacements para TestPathAddSeparator.
+Final: minor (deferred): comentar em Checksum.pas que LongInt(CRC) preserva os bits por compatibilidade com o CRC gravado no banco.
+Final: minor (deferred): laço until BytesRead < BufSize para em leitura curta, não em EOF (comportamento pré-existente).
+Final: nota (sem ação): IncludeTrailingPathDelimiter é DBCS-aware e PathAddSeparator não era; em pt-BR SBCS não muda nada.
+
+Item 0.3: complete (sem commit; MatchWithFilter e TZHandling adicionados ao ConsoleTests.dpr; console\tests\testa.ps1 → 10837 verificações, 0 falhas).
+
+Item 0.1 (Fase 0.1): **COMPLETE** (21/12/2026). Projeto de teste descartável criado no Oracle via SQL direto:
+- Projeto ID 84: `teste_jvcs_regressao_20261222_012708` (descrição com acentuação)
+- Módulos (família 3 = Delphi forms .pas+.dfm):
+  - 20690: `modulo_teste.pas` + `.dfm` (normal)
+  - 20691: `modulo_oculto.pas` + `.dfm` (hidden = true)
+  - 20692: `modulo_accentuado.pas` + `.dfm` (nome acentuado)
+- Label ID 5: `LABEL_TESTE_REGRESSAO_20261222_012708` (descrição com acentuação)
+- Arquivos de teste criados em `c:\teste_jvcs\` (pas/dfm correspondentes)
+
+Item 0.2 (Fase 0.2): **COMPLETE** (21/12/2026). Script de regressão `console/test_regression.sh` criado e executado:
+- Testa 25 comandos do console contra o projeto de teste
+- Captura saída e código de saída para cada comando
+- Baseline salvo em `compilados/regression_<timestamp>/`
+- Resultado: 15 PASS, 10 FAIL (falhas esperadas: getmodule/checkout/undocheckout precisam openproject prévio; syncproject falha pois blobs são dummy HEXTORAW('00') não ZIP válido)
+- Problema de encoding observado: acentos em descrições aparecem como `????` no output do console (item 3.12)
+
+Preparado: tools\EncryptSrvPassword.exe (gera o valor de Oracle8 NativeDBPassword) e tools\JVCSSrv.ini.template.

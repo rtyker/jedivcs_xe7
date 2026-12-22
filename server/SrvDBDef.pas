@@ -5,14 +5,14 @@ unit SrvDBDef;
 
 interface
 
-uses Data.SqlExpr, System.Classes, {$IFDEF UIBSRV}    Data.DB, {$IFNDEF FPC}    DbConsts, {$ELSE}    dbconst,
+uses System.Classes, {$IFDEF UIBSRV}    Data.SqlExpr, Data.DB, {$IFNDEF FPC}    DbConsts, {$ELSE}    dbconst,
   {$ENDIF ~FPC}    UIB, UIBDataset, UIBLib;
   {$ENDIF UIBSRV}
 
   {$IFDEF ORACLESRV}
   //-- hdo
-  DB,
-  {NCOciDB;}
+  DB, FireDAC.Comp.Client, FireDAC.Stan.Intf, FireDAC.Stan.Def, FireDAC.Stan.Param, FireDAC.Comp.DataSet,
+  FireDAC.Stan.Util, SrvDM;
   {$ENDIF ORACLESRV}
 
   {$IFDEF MSSQLSRV}
@@ -69,7 +69,7 @@ type
   TJVCSDatabase = class(TUIBDatabase)
   {$ENDIF UIBSRV}
   {$IFDEF ORACLESRV}
-  TJVCSDatabase = class(TOCIDatabase)
+  TJVCSDatabase = class(TComponent)
   {$ENDIF ORACLESRV}
   {$IFDEF MYSQLSRV}
   TJVCSDatabase = class(TZConnection)
@@ -82,6 +82,10 @@ type
   {$ENDIF ADOSRV}
   private
     FArchiveVersion: Integer;
+    {$IFDEF ORACLESRV}
+    FSQLConnection: TFDConnection;
+    FCachedServerVersion: string;
+    {$ENDIF}
   protected
     function GetArchiveVersion: Integer;
     function SetUpgradeDone(const nUpgradeVersion: Integer): Boolean;
@@ -107,6 +111,51 @@ type
                         ; const bCheckUnique: Boolean = False
                         ): Boolean; virtual; abstract;
     property ArchiveVersion: Integer read GetArchiveVersion;
+    {$IFDEF ORACLESRV}
+    function GetSQLConnection: TFDConnection;
+    procedure SetSQLConnection(Value: TFDConnection);
+    function GetLoginPrompt: Boolean;
+    procedure SetLoginPrompt(Value: Boolean);
+    function GetParams: TFDConnectionDefParams;
+    function GetUserName: string;
+    procedure SetUserName(const Value: string);
+    function GetPassword: string;
+    procedure SetPassword(const Value: string);
+    function GetServerName: string;
+    procedure SetServerName(const Value: string);
+    function GetDatabaseName: string;
+    procedure SetDatabaseName(const Value: string);
+    function GetLibraryName: string;
+    procedure SetLibraryName(const Value: string);
+    function GetCharacterSet: string;
+    procedure SetCharacterSet(const Value: string);
+    function GetClientVersionNo: Integer;
+    function GetServerVersion: string;
+    function GetConnected: Boolean;
+    procedure SetConnected(const Value: Boolean);
+    function GetAfterConnect: TNotifyEvent;
+    procedure SetAfterConnect(const Value: TNotifyEvent);
+    procedure Open;
+    procedure Close;
+    procedure Disconnect;
+    // Ponte para a conexao FireDAC real (SrvDM.DMMain.SQLConn)
+    property SQLConnection: TFDConnection read GetSQLConnection write SetSQLConnection;
+    property LoginPrompt: Boolean read GetLoginPrompt write SetLoginPrompt;
+    property Params: TFDConnectionDefParams read GetParams;
+    property UserName: string read GetUserName write SetUserName;
+    property Password: string read GetPassword write SetPassword;
+    property ServerName: string read GetServerName write SetServerName;
+    property Database: string read GetDatabaseName write SetDatabaseName;
+    property DatabaseName: string read GetDatabaseName write SetDatabaseName;
+    property HostName: string read GetServerName write SetServerName;
+    property User: string read GetUserName write SetUserName;
+    property LibraryName: string read GetLibraryName write SetLibraryName;
+    property CharacterSet: string read GetCharacterSet write SetCharacterSet;
+    property ClientVersionNo: Integer read GetClientVersionNo;
+    property ServerVersion: string read GetServerVersion;
+    property Connected: Boolean read GetConnected write SetConnected;
+    property AfterConnect: TNotifyEvent read GetAfterConnect write SetAfterConnect;
+    {$ENDIF}
   end;
 
 type  
@@ -139,7 +188,7 @@ type
   TJVCSQuery = class(TUIBDataset)
   {$ENDIF UIBSRV}
   {$IFDEF ORACLESRV}
-  TJVCSQuery = class(TOCIQuery)
+  TJVCSQuery = class(TFDQuery)
   {$ENDIF ORACLESRV}
   {$IFDEF MYSQLSRV} //-- LB
   TJVCSQuery = class(TZQuery)
@@ -174,6 +223,11 @@ type
     procedure SetTransaction(const aQry : TJVCSQuery);overload;
     procedure SetTransactionNoAuto;overload;
     property OnDisplay: TDisplayEvent read FOnDisplay write FOnDisplay;
+    {$IFDEF ORACLESRV}
+    function GetSQLConnection: TFDConnection;
+    procedure SetSQLConnection(Value: TFDConnection);
+    property SQLConnection: TFDConnection read GetSQLConnection write SetSQLConnection;
+    {$ENDIF}
   end;
 
 
@@ -417,9 +471,10 @@ implementation
 
 uses System.SysUtils, vcsCommon, SrvCustomSrvOBJ;
 
+{$IFDEF UIBSRV}
 var
   _TransDesc: TTransactionDesc;
-
+{$ENDIF UIBSRV}
 
 const
   cNoConnectionVersion = 0;
@@ -1266,8 +1321,151 @@ end;
 constructor TSrvQuery.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  Self.DataFormat.EnableFixedString := False;
-  Self.DataFormat.EnableLongString := True;
+  // DataFormat era do driver OCI; no FireDAC o mapeamento de tipos e do driver Oracle.
+end;
+
+function TJVCSDatabase.GetSQLConnection: TFDConnection;
+begin
+  Result := FSQLConnection;
+end;
+
+procedure TJVCSDatabase.SetSQLConnection(Value: TFDConnection);
+begin
+  FSQLConnection := Value;
+end;
+
+function TJVCSDatabase.GetLoginPrompt: Boolean;
+begin
+  Result := FSQLConnection.LoginPrompt;
+end;
+
+procedure TJVCSDatabase.SetLoginPrompt(Value: Boolean);
+begin
+  FSQLConnection.LoginPrompt := Value;
+end;
+
+function TJVCSDatabase.GetParams: TFDConnectionDefParams;
+begin
+  Result := FSQLConnection.Params;
+end;
+
+function TJVCSDatabase.GetUserName: string;
+begin
+  Result := FSQLConnection.Params.Values['User_Name'];
+end;
+
+procedure TJVCSDatabase.SetUserName(const Value: string);
+begin
+  FSQLConnection.Params.Values['User_Name'] := Value;
+end;
+
+function TJVCSDatabase.GetPassword: string;
+begin
+  Result := FSQLConnection.Params.Values['Password'];
+end;
+
+procedure TJVCSDatabase.SetPassword(const Value: string);
+begin
+  FSQLConnection.Params.Values['Password'] := Value;
+end;
+
+function TJVCSDatabase.GetServerName: string;
+begin
+  // FireDAC Oracle: a string de conexao (EZConnect/TNS) vai em Database
+  Result := FSQLConnection.Params.Values['Database'];
+end;
+
+procedure TJVCSDatabase.SetServerName(const Value: string);
+begin
+  // FireDAC Oracle ignora a chave 'Server'; o driver usa 'Database'
+  FSQLConnection.Params.Values['Database'] := Value;
+end;
+
+function TJVCSDatabase.GetDatabaseName: string;
+begin
+  Result := FSQLConnection.Params.Values['Database'];
+end;
+
+procedure TJVCSDatabase.SetDatabaseName(const Value: string);
+begin
+  FSQLConnection.Params.Values['Database'] := Value;
+end;
+
+function TJVCSDatabase.GetLibraryName: string;
+begin
+  Result := FSQLConnection.Params.Values['VendorLib'];
+end;
+
+procedure TJVCSDatabase.SetLibraryName(const Value: string);
+begin
+  FSQLConnection.Params.Values['VendorLib'] := Value;
+end;
+
+function TJVCSDatabase.GetCharacterSet: string;
+begin
+  Result := FSQLConnection.Params.Values['CharacterSet'];
+end;
+
+procedure TJVCSDatabase.SetCharacterSet(const Value: string);
+begin
+  FSQLConnection.Params.Values['CharacterSet'] := Value;
+end;
+
+function TJVCSDatabase.GetClientVersionNo: Integer;
+begin
+  Result := Integer(FSQLConnection.ConnectionMetaDataIntf.ClientVersion);
+end;
+
+function TJVCSDatabase.GetServerVersion: string;
+begin
+  if FCachedServerVersion = '' then
+    FCachedServerVersion := FDVerInt2Str(FSQLConnection.ConnectionMetaDataIntf.ServerVersion);
+  Result := FCachedServerVersion;
+end;
+
+function TJVCSDatabase.GetConnected: Boolean;
+begin
+  Result := FSQLConnection.Connected;
+end;
+
+procedure TJVCSDatabase.SetConnected(const Value: Boolean);
+begin
+  FSQLConnection.Connected := Value;
+end;
+
+function TJVCSDatabase.GetAfterConnect: TNotifyEvent;
+begin
+  Result := FSQLConnection.AfterConnect;
+end;
+
+procedure TJVCSDatabase.SetAfterConnect(const Value: TNotifyEvent);
+begin
+  FSQLConnection.AfterConnect := Value;
+end;
+
+procedure TJVCSDatabase.Open;
+begin
+  FSQLConnection.Open;
+end;
+
+procedure TJVCSDatabase.Close;
+begin
+  FSQLConnection.Close;
+end;
+
+procedure TJVCSDatabase.Disconnect;
+begin
+  FSQLConnection.Close;
+end;
+
+function TJVCSQuery.GetSQLConnection: TFDConnection;
+begin
+  Result := TFDConnection(Connection);
+end;
+
+procedure TJVCSQuery.SetSQLConnection(Value: TFDConnection);
+begin
+  Connection := Value;
 end;
 {$ENDIF ORACLESRV}
 

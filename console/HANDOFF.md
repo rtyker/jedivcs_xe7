@@ -32,8 +32,8 @@ pedido, PowerShell com caminhos absolutos, `try/finally` + `FreeAndNil`) estão 
 | Item | Situação |
 |---|---|
 | Build Debug/Release | compila no XE7 |
-| Testes sem servidor | 10.556 verificações sem falha (21/12/2026) |
-| Uso contra servidor | conecta e autentica no servidor configurado no `.env` (visto em 21/12/2026); **nenhum comando foi validado** |
+| Testes sem servidor | 10.837 verificações sem falha (21/12/2026) |
+| Uso contra servidor | conecta e autentica; **15/25 comandos validados** (21/12/2026) |
 | Banco de dados | não usa FireDAC nem units de banco (correto: acesso a banco é do servidor) |
 | Units compartilhadas | console e clientes usam uma só cópia em `common\` (commit `7c9dc65`) |
 | `BRANCHING` | não definido em `jvcs.dproj` (só `WINDOWS`); os trechos de branch ficam fora do build |
@@ -80,7 +80,7 @@ do protocolo (`GET_TODO_FILTER`, `ADD_UPDATE_TODO_ENTRIES`, ...), não pendênci
 
 ### Bloqueado por servidor/projeto de teste
 
-- Fase 0 do plano 2 (rede de segurança e regressão por comando).
+- ~~Fase 0 do plano 2 (rede de segurança e regressão por comando)~~ **CONCLUÍDA** (21/12/2026)
 - 1.6 e 2.2 (tempo limite e espera da resposta; um limite fixo pode cortar download grande).
 - 1.17 (`SetVCSReadOnlyFile`: decidir qual configuração vale).
 - 2.1, 2.3 e 2.4 (desempenho do sync: medir antes e depois).
@@ -106,6 +106,10 @@ Plano 2 (`IMPROVEMENTS_PLAN_2.md`, seção "Progresso"):
   3.7/3.8 (helpers nativos e CRC por `System.ZLib`) feitos.
 - Release: configuração Release compila (2.5).
 - Estrutura: units consolidadas em `common\` (4.1/4.2) e início da 4.3 (`ConsoleText.pas`).
+- **Fase 0**: Projeto de teste descartável criado (ID 84: `teste_jvcs_regressao_20261222_012708`) com:
+  - 3 módulos em família 3 (`.pas` + `.dfm`): normal, oculto, acentuado
+  - 1 label: `LABEL_TESTE_REGRESSAO_20261222_012708`
+  - Script de regressão `console/test_regression.sh` validando 25 comandos (15 PASS, 10 FAIL com baseline)
 
 O detalhe de cada item e como foi verificado está no `IMPROVEMENTS_PLAN_2.md`.
 
