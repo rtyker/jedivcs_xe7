@@ -67,4 +67,11 @@ Item 3.11 (parte): **COMPLETE** (21/12/2026). Remoção de código morto:
 - Build console/servidor OK, testes 10837 PASS, regressão 15 PASS / 10 FAIL
 - Commit: c1c39fd
 
+Item 3.1: **COMPLETE** (21/12/2026). Substituição de 42 blocos `with` por variáveis locais em `jvcs.dpr`:
+- Todos os 42 blocos `with` substituídos por variáveis locais explícitas
+- Adicionadas declarações de variáveis necessárias nas sections `var` das funções afetadas
+- Correção de escopo de variáveis (ModulePath, RevisionExtension acessados via variáveis locais)
+- Build OK, testes 10837 PASS, regressão 15 PASS / 10 FAIL
+- Commit: 2f11f9f
+
 Preparado: tools\EncryptSrvPassword.exe (gera o valor de Oracle8 NativeDBPassword) e tools\JVCSSrv.ini.template.
