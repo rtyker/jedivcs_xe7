@@ -10,10 +10,10 @@ unit SrvMain;
 interface
 
 uses
-  LCLIntf, LCLType, LMessages, {$ifndef LCL}WSocket, ApSrvCli, RFormat, RBroker,
+  {$ifndef LCL}WSocket, ApSrvCli, RFormat, RBroker,
   ApServer, {$endif}    Windows, Winapi.Messages, System.SysUtils, System.Classes, Vcl.Graphics, Vcl.Controls,
   Vcl.Forms, Vcl.Dialogs, System.IniFiles, Vcl.Menus, Vcl.StdCtrls, Vcl.ExtCtrls, WinSock, SrvUDRec,
-  SrvDBDef, Data.DB, Vcl.ComCtrls, CipherLz, SrvAbout;
+  SrvDBDef, SrvDM, Data.DB, Vcl.ComCtrls, CipherLz, SrvAbout;
 
 const
   WM_APPSTARTUP = WM_APP + 100;   // startup message
@@ -234,7 +234,7 @@ uses
   ServerCryptInt, SrvConst, {$IFDEF DBBACKUPSUPPORT}      SrvAutoBkp,
   {$IFDEF UIBSRV}      UIB, UIBLIB,
   {$ENDIF UIBSRV}    {$ENDIF DBBACKUPSUPPORT}    SrvLogon,
-  {$IFDEF ORACLESRV}    NCOciWrapper,
+  {$IFDEF ORACLESRV}    FireDAC.Phys.Oracle, FireDAC.Stan.Error,
   {$ENDIF ORACLESRV}    {$IFDEF LANGUAGE}    JvGnugettext, JVCSLanguage,
   {$ENDIF LANGUAGE}    VCSCommon, JVCSServerFunctions,
   {$IFDEF NEWOBJECTS}    JVCSSrvOBJNewObjects,
@@ -1438,10 +1438,10 @@ procedure TServerForm.AppServer1ClientConnected(
     Sender: TObject;
     CliWSocket: TClientWSocket);
 var
-  SysVersionInfo: _OSVersionInfoA;
+  SysVersionInfo: TOSVersionInfo;
 begin
   ClientCountLabel.Caption := IntToStr(AppServer1.ClientCount);
-  SysVersionInfo.dwOSVersionInfoSize := SizeOf(OSVERSIONINFO);
+  SysVersionInfo.dwOSVersionInfoSize := SizeOf(SysVersionInfo);
   GetVersionEx(SysVersionInfo);
   // if OS is Windows 2000 then "sleep" for 100 ms
   if SysVersionInfo.dwMajorVersion = 5 then
@@ -1485,7 +1485,7 @@ procedure TServerForm.AppServer1BeforeSendReply(
     Sender: TObject;
     CliWSocket: TClientWSocket);
 var
-  Dst: PChar;
+  Dst: PAnsiChar;
   DstLen: Longint;
 begin
   // save statistic data
@@ -1529,7 +1529,7 @@ end;
 procedure TServerForm.AppServer1BeforeProcessRequest(Sender: TObject;
   CliWSocket: TClientWSocket; var CmdBuf: Pointer; var CmdLen: Integer);
 var
-  Dst: PChar;
+  Dst: PAnsiChar;
   DstLen: Longint;
   {$IFDEF ORACLESRV}
   I: Integer; //-- hdo
@@ -1539,12 +1539,12 @@ begin
   FUserData.ReceivedBytes := FUserData.ReceivedBytes + CmdLen;
 
   { Check if we have some encrypted data }
-  if (CmdLen < 3) or (PChar(CmdBuf)[0] <> #$FF) then
+  if (CmdLen < 3) or (PAnsiChar(CmdBuf)[0] <> #$FF) then
     CliWSocket.UserData := 0
   else
   begin
     { We've got encrypted data. Decrypt. First byte is a flag, ignore. }
-    Decrypt(PChar(CmdBuf) + 1, CmdLen - 1, Dst, DstLen);
+    Decrypt(PAnsiChar(CmdBuf) + 1, CmdLen - 1, Dst, DstLen);
     CmdBuf := Dst;
     CmdLen := DstLen;
     { Remember we received encrypted data.     }
@@ -1562,8 +1562,8 @@ begin
       Open;
       Close;
     except
-      on E: EOCINativeError do
-      with E as EOCINativeError do
+      on E: EFDDBEngineException do
+      with E as EFDDBEngineException do
       begin
         AddMessage(DateTimeToStr(Now) + ' - !!' + E.Message, True);
         AddMessage(Format(JVCSRES_37s_45_3333_Errors_reported58, [DateTimeToStr(Now)]), True);
@@ -2907,7 +2907,7 @@ type
 var
   phe: PHostEnt;
   pptr: PaPInAddr;
-  Buffer: array [0..63] of Char;
+  Buffer: array [0..63] of AnsiChar;
   I: Integer;
   GInitData: TWSAData;
 begin

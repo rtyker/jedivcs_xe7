@@ -19,14 +19,8 @@ type
     FAppSrvClient: TAppSrvClient;
     FBytesReceived: Int64;
     FBytesSent: Int64;
-    {$IFNDEF INTERNALOBJECTEXECUTION}
-    FInstance: TJVCSClientObject;
-    {$ENDIF ~INTERNALOBJECTEXECUTION}
     FLoginMessage: string;
     FLoginTime: TDateTime;
-    {$IFNDEF INTERNALOBJECTEXECUTION}
-    FResponseBroker: TResponseBroker;
-    {$ENDIF ~INTERNALOBJECTEXECUTION}
     {$IFDEF USECLIENTDISPATCHER}
     FClientDispatcher: TJVCSClientDispatcher;
     {$ENDIF USECLIENTDISPATCHER}
@@ -52,9 +46,7 @@ type
     {$IFDEF USECLIENTDISPATCHER}
     procedure InternalClientObjDestroy(Sender: TObject; ClientObject: TClientObject);
     {$ENDIF USECLIENTDISPATCHER}
-    {$IFDEF INTERNALOBJECTEXECUTION}
     procedure InternalExecuteObject(ClientObject: TClientObject);
-    {$ENDIF INTERNALOBJECTEXECUTION}
     procedure InternalRequestDone(Sender: TObject; Error: Integer);
     procedure InternalSendRequest(const FunctionCode: string);
     procedure ReadSupportedFunctions;
@@ -225,10 +217,8 @@ end;
 {$ENDIF USECLIENTDISPATCHER}
 
 procedure TJVCSConnection.InternalRequestDone(Sender: TObject; Error: Integer);
-{$IFDEF INTERNALOBJECTEXECUTION}
 var
   ClientObject: TClientObject;
-{$ENDIF INTERNALOBJECTEXECUTION}
 begin
   Inc(FRequestCount);
   with (Sender as TClientObject), AppSrvClient do
@@ -238,14 +228,9 @@ begin
       Inc(FBytesReceived, Answer.HeaderSize + Answer.DataBufferSize);
   end;
 
-  {$IFNDEF INTERNALOBJECTEXECUTION}
-  if Assigned(FInstance) then
-    FInstance.CopyFromReference(TClientObject(Sender));
-  {$ELSE}
   ClientObject := Sender as TClientObject;
   THackClientObject(ClientObject).FAnswerArrived := True;
   ClientObject.ProcessRequest(Sender, Error);
-  {$ENDIF ~INTERNALOBJECTEXECUTION}
 
   if Sender is TJVCSGetServerTime then
     with TJVCSGetServerTime(Sender) do
@@ -284,18 +269,11 @@ begin
 end;
 
 procedure TJVCSConnection.InternalSendRequest(const FunctionCode: string);
-{$IFDEF INTERNALOBJECTEXECUTION}
 var
   GetServerTime: TJVCSGetServerTime;
   Login: TJVCSLogin;
   Logout: TJVCSLogout;
-{$ENDIF INTERNALOBJECTEXECUTION}
 begin
-  {$IFNDEF INTERNALOBJECTEXECUTION}
-  if Assigned(FOnRequestStart) then
-    FOnRequestStart(Self);
-  FResponseBroker.SendRequest(FunctionCode, InternalRequestDone, False);
-  {$ELSE}
   if FunctionCode = 'GET_SERVER_TIME' then
   begin
     GetServerTime := TJVCSGetServerTime.Create(nil);
@@ -325,7 +303,6 @@ begin
       FreeAndNil(Logout);
     end;
   end;
-  {$ENDIF ~INTERNALOBJECTEXECUTION}
 end;
 
 procedure TJVCSConnection.ReadSupportedFunctions;
@@ -442,139 +419,8 @@ begin
   sCryptDLLFileName := GetSelfFileLocation + cCryptDLLName;
   if not LoadFVCSCrypt(sCryptDLLFileName) then
     raise EJVCSClient.CreateFmt(SDLLError, [sCryptDLLFileName]);
-  {$IFNDEF INTERNALOBJECTEXECUTION}
-  FInstance := nil;
-  {$ENDIF ~INTERNALOBJECTEXECUTION}
   FAppSrvClient := TAppSrvClient.Create(nil);
   FAppSrvClient.SocksAuthentication := socksNoAuthentication;
-  {$IFNDEF INTERNALOBJECTEXECUTION}
-  FResponseBroker := TResponseBroker.Create(nil);
-  FResponseBroker.UserData := Integer(@FUserData);
-  FResponseBroker.Options := [];
-  FResponseBroker.AppSrvClient := FAppSrvClient;
-  FResponseBroker.OnObjCreate := InternalClientObjCreate;
-  {$IFDEF USECLIENTDISPATCHER}
-  FResponseBroker.OnObjDestroy := InternalClientObjDestroy;
-  {$ENDIF USECLIENTDISPATCHER}
-  FResponseBroker.AddClientObject(TJVCSLogin);
-  FResponseBroker.AddClientObject(TJVCSLogout);
-
-  FResponseBroker.AddClientObject(TJVCSWhoami);
-  FResponseBroker.AddClientObject(TJVCSGetServerOptions);
-  FResponseBroker.AddClientObject(TJVCSSetServerOptions);
-  FResponseBroker.AddClientObject(TJVCSGetProjectRights);
-  FResponseBroker.AddClientObject(TJVCSSetProjectRights);
-  FResponseBroker.AddClientObject(TJVCSGetUserList);
-  FResponseBroker.AddClientObject(TJVCSGetUsers);
-  FResponseBroker.AddClientObject(TJVCSAddUpdateUser);
-  FResponseBroker.AddClientObject(TJVCSChangePassword);
-  FResponseBroker.AddClientObject(TJVCSRemoveUser);
-  FResponseBroker.AddClientObject(TJVCSGetServerTime);
-  FResponseBroker.AddClientObject(TJVCSGetServerLog);
-  FResponseBroker.AddClientObject(TJVCSClearServerLog);
-  FResponseBroker.AddClientObject(TJVCSGetArchiveTstamp);
-  FResponseBroker.AddClientObject(TJVCSGetProjectId);
-  FResponseBroker.AddClientObject(TJVCSGetProjectRight);
-  FResponseBroker.AddClientObject(TJVCSSearchModules);
-  FResponseBroker.AddClientObject(TJVCSGetDesertedModules);
-  FResponseBroker.AddClientObject(TJVCSGetSpaceByProjects);
-  FResponseBroker.AddClientObject(TJVCSGetSpaceByModules);
-  FResponseBroker.AddClientObject(TJVCSLiveBackup);
-  FResponseBroker.AddClientObject(TJVCSPurgeProject);
-  //FResponseBroker.AddClientObject(TJVCSExecuteSql);
-  FResponseBroker.AddClientObject(TJVCSReadConfigData);
-  FResponseBroker.AddClientObject(TJVCSWriteConfigData);
-  FResponseBroker.AddClientObject(TJVCSGetProjectModuleList);
-  FResponseBroker.AddClientObject(TJVCSGetBlankModuleList);
-  FResponseBroker.AddClientObject(TJVCSGetSharedBy);
-  FResponseBroker.AddClientObject(TJVCSAddNewProject);
-  FResponseBroker.AddClientObject(TJVCSRemoveProject);
-  FResponseBroker.AddClientObject(TJVCSRestoreProject);
-  FResponseBroker.AddClientObject(TJVCSGetProjectReferences);
-  FResponseBroker.AddClientObject(TJVCSAddUpdateProjectReferences);
-  FResponseBroker.AddClientObject(TJVCSRemoveProjectReferences);
-  FResponseBroker.AddClientObject(TJVCSGetProjectInformation);
-  FResponseBroker.AddClientObject(TJVCSGetProjectList);
-  FResponseBroker.AddClientObject(TJVCSGetVersionList);
-  FResponseBroker.AddClientObject(TJVCSGetRevisionList);
-  FResponseBroker.AddClientObject(TJVCSGetLatestRevisions);
-  FResponseBroker.AddClientObject(TJVCSGetVersionRevision);
-  FResponseBroker.AddClientObject(TJVCSGetRollbackRevisions);
-  FResponseBroker.AddClientObject(TJVCSGetLockedModules);
-  FResponseBroker.AddClientObject(TJVCSRenameProject);
-  FResponseBroker.AddClientObject(TJVCSAddUpdateProjectGroup);
-  FResponseBroker.AddClientObject(TJVCSRemoveProjectGroup);
-  FResponseBroker.AddClientObject(TJVCSGetProjectGroupInformation);
-  FResponseBroker.AddClientObject(TJVCSAddRemoveProjectToGroup);
-  FResponseBroker.AddClientObject(TJVCSGetModuleId);
-  FResponseBroker.AddClientObject(TJVCSGetModuleName);
-  FResponseBroker.AddClientObject(TJVCSRenameModule);
-  FResponseBroker.AddClientObject(TJVCSGetModulesLike);
-  FResponseBroker.AddClientObject(TJVCSGetRevisionListByName);
-  FResponseBroker.AddClientObject(TJVCSGetRevisionListById);
-  FResponseBroker.AddClientObject(TJVCSGetRevisionListByVersion);
-  FResponseBroker.AddClientObject(TJVCSGetRevisionStatus);
-  FResponseBroker.AddClientObject(TJVCSGetRevisionComment);
-  FResponseBroker.AddClientObject(TJVCSChangeRevisionComment);
-  FResponseBroker.AddClientObject(TJVCSGetBlobStatus);
-  FResponseBroker.AddClientObject(TJVCSGetModuleHistory);
-  FResponseBroker.AddClientObject(TJVCSIsMemberOfProject);
-  FResponseBroker.AddClientObject(TJVCSGetSingleBlob);
-  FResponseBroker.AddClientObject(TJVCSGetSharedModules);
-  FResponseBroker.AddClientObject(TJVCSAddNewModule);
-  FResponseBroker.AddClientObject(TJVCSRemoveModule);
-  FResponseBroker.AddClientObject(TJVCSRemoveRevision);
-  FResponseBroker.AddClientObject(TJVCSRemoveVersion);
-  FResponseBroker.AddClientObject(TJVCSMoveModule);
-  FResponseBroker.AddClientObject(TJVCSGetCheckoutModule);
-  FResponseBroker.AddClientObject(TJVCSCheckoutOnlyModule);
-  FResponseBroker.AddClientObject(TJVCSUndoCheckoutModule);
-  FResponseBroker.AddClientObject(TJVCSCheckinModule);
-  FResponseBroker.AddClientObject(TJVCSHideUnhideModule);
-  FResponseBroker.AddClientObject(TJVCSCopyRevision);
-  FResponseBroker.AddClientObject(TJVCSMergeVerRevNr);
-  FResponseBroker.AddClientObject(TJVCSReportProjectState);
-  FResponseBroker.AddClientObject(TJVCSReportAllProjects);
-  FResponseBroker.AddClientObject(TJVCSReportProjectBugs);
-  FResponseBroker.AddClientObject(TJVCSReportMilestones);
-  FResponseBroker.AddClientObject(TJVCSGetBugs);
-  FResponseBroker.AddClientObject(TJVCSGetBugsByProject);
-  FResponseBroker.AddClientObject(TJVCSGetBugsByModule);
-  FResponseBroker.AddClientObject(TJVCSGetMostSevereBugs);
-  FResponseBroker.AddClientObject(TJVCSAddUpdateBug);
-  FResponseBroker.AddClientObject(TJVCSRemoveBug);
-  FResponseBroker.AddClientObject(TJVCSAssignRemoveBug);
-  FResponseBroker.AddClientObject(TJVCSEnableModuleProjectBug);
-  FResponseBroker.AddClientObject(TJVCSBugsUsedBy);
-  FResponseBroker.AddClientObject(TJVCSGetLabels);
-  FResponseBroker.AddClientObject(TJVCSGetLabelsByProject);
-  FResponseBroker.AddClientObject(TJVCSGetLabelsByRevision);
-  FResponseBroker.AddClientObject(TJVCSGetFileFamilies);
-  FResponseBroker.AddClientObject(TJVCSGetFamilyExtensions);
-  FResponseBroker.AddClientObject(TJVCSGetMilestones);
-  FResponseBroker.AddClientObject(TJVCSAddUpdateMilestones);
-  FResponseBroker.AddClientObject(TJVCSRemoveMilestone);
-  FResponseBroker.AddClientObject(TJVCSGetProjectMilestones);
-  FResponseBroker.AddClientObject(TJVCSAssignProjectMilestone);
-  FResponseBroker.AddClientObject(TJVCSRemoveProjectMilestone);
-  FResponseBroker.AddClientObject(TJVCSFamilyUsedBy);
-  FResponseBroker.AddClientObject(TJVCSAddUpdateLabel);
-  FResponseBroker.AddClientObject(TJVCSAddUpdateFileFamilies);
-  FResponseBroker.AddClientObject(TJVCSRemoveFileFamilies);
-  FResponseBroker.AddClientObject(TJVCSRemoveLabel);
-  FResponseBroker.AddClientObject(TJVCSAddRemoveRevisionLabel);
-  FResponseBroker.AddClientObject(TJVCSLabelUsedBy);
-  FResponseBroker.AddClientObject(TJVCSGetUpdateDescription);
-  FResponseBroker.AddClientObject(TJVCSGetTodoFilter);
-  FResponseBroker.AddClientObject(TJVCSAddUpdateTodoEntries);
-  FResponseBroker.AddClientObject(TJVCSRemoveTodoEntries);
-  FResponseBroker.AddClientObject(TJVCSGetTodoEntries);
-  FResponseBroker.AddClientObject(TJVCSGetLogFilter);
-  FResponseBroker.AddClientObject(TJVCSGetLogEntries);
-  FResponseBroker.AddClientObject(TJVCSGetLogComment);
-  FResponseBroker.AddClientObject(TJVCSRemoveLogEntries);
-  FResponseBroker.AddClientObject(TJVCSAddLogEntries);
-  {$ENDIF ~INTERNALOBJECTEXECUTION}
   FSupportedFunctions := TStringList.Create;
   FSupportedFunctions.Sorted := True;
   FSupportedFunctionsReaded := False;
@@ -584,9 +430,6 @@ destructor TJVCSConnection.Destroy;
 begin
   FreeAndNil(FSupportedFunctions);
   SetActive(False);
-  {$IFNDEF INTERNALOBJECTEXECUTION}
-  FreeAndNil(FResponseBroker);
-  {$ENDIF ~INTERNALOBJECTEXECUTION}
   {$IFDEF USECLIENTDISPATCHER}
   FreeAndNil(FClientDispatcher);
   {$ENDIF USECLIENTDISPATCHER}
@@ -600,7 +443,6 @@ begin
   SetActive(FStreamedActive);
 end;
 
-{$IFDEF INTERNALOBJECTEXECUTION}
 procedure TJVCSConnection.InternalExecuteObject(ClientObject: TClientObject);
 var
   HackClientObject: THackClientObject;
@@ -637,28 +479,11 @@ begin
     {$ENDIF USECLIENTDISPATCHER}
   end;
 end;
-{$ENDIF INTERNALOBJECTEXECUTION}
 
 procedure TJVCSConnection.SendRequest(AnInstance: TJVCSClientObject);
 begin
-  {$IFDEF INTERNALOBJECTEXECUTION}
   SetActive(True);
   InternalExecuteObject(AnInstance);
-  {$ELSE}
-  FInstance := AnInstance;
-  try
-    SetActive(True);
-    THackClientObject(AnInstance).FUserData := Integer(@FUserData);
-    FResponseBroker.AddClientObjectWithReference(TClientObjectClass(AnInstance.ClassType), FInstance);
-    try
-      InternalSendRequest(FInstance.FunctionCode);
-    finally
-      FResponseBroker.AddClientObject(TClientObjectClass(AnInstance.ClassType));
-    end;
-  finally
-    FInstance := nil;
-  end;
-  {$ENDIF INTERNALOBJECTEXECUTION}
 end;
 
 function TJVCSConnection.SupportsFunction(const AClass: TClientObjectClass): Boolean;
