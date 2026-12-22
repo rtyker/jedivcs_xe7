@@ -6,7 +6,18 @@ Ruling: executar na árvore atual, branch main, sem worktree/commit — o reposi
 Ruling: os scripts do executing-plans são bash e este ambiente é PowerShell-only — ledger mantido à mão no mesmo formato — custo: nenhum.
 Ruling: conjunto desbloqueado = 3.7 e 3.8 — são os únicos itens com verificação local equivalente à que o plano exige (testes de equivalência das funções puras) — custo se errado: a regressão fim-a-fim continua pendente.
 
-Deferred (blocked or needs decision): 3.6 (exige regressão de saída), 3.12 (exige dados acentuados/regressão), 2.3/2.4 (servidor/medição), 3.11 BRANCHING (decisão), 4.3 (depende das fases 0 e 1).
+Deferred (blocked or needs decision): 3.12 (exige dados acentuados/regressão - Wine console encoding bug, requires Delphi source changes to use WriteConsoleW), 2.3/2.4 (servidor/medição), 3.11 BRANCHING (decisão), 4.3 (depende das fases 0 e 1).
+
+Item 3.6: **COMPLETE** (22/12/2026). TTableWriter integrado nos comandos de lista:
+- Criada classe `TTableWriter` em `ConsoleText.pas` com suporte a definição de colunas, cabeçalhos, separadores e paginação
+- Integrada nos comandos `listprojects`, `listproject`, `listlocks` substituindo chamadas repetitivas de `StrAlign`/`Write`
+- `listprojects`: 6 colunas (ID, Project Name, Created, Creator, Del, Description)
+- `listproject`: 9 colunas (ID, File Path, File Name, Version, Out, Owner, Hid, Stamp, CRC)
+- `listlocks`: 6 colunas (ID, Module Path, Module Name, Version, Owner, Locked)
+- Paginação automática a cada `LinesPerPage` linhas
+- Mantida compatibilidade exata de formato de saída (colunas, larguras, separadores)
+- Restaurada implementação original de `GetParamStr` para corrigir parsing de linha de comando
+- Build OK, regressão 15 PASS / 10 FAIL (baseline), testes unitários 10837 PASS
 
 Item 3.8: complete (sem commit, não pedido; tests: console\tests\testa.ps1 → 10556 verificações, 0 falhas; CRC idêntico ao Abbrevia em arquivos de 0, 1, 2, 255, 65535, 65536 e 65537 bytes; velocidade 8 MB x 10: 62-93 ms contra 188-266 ms; builds console/GUI/servidor OK).
 Item 3.7: complete (sem commit, não pedido; PathAddSeparator → IncludeTrailingPathDelimiter nos 23 usos, equivalência testada em 10 caminhos; StrTokenToStrings → SplitTokens em ConsoleText nos 2 usos, equivalência testada em 12 amostras; GetSizeOfFile e strAfter mantidos na JCL porque o XE7 não tem TFile.GetSize nem IndexOf case-insensitive; builds console/GUI/servidor OK).
