@@ -24,3 +24,19 @@ __history/
 # Credenciais
 .env
 *.env
+
+# Superpowers skill system (local only)
+.superpowers/
+
+# Backup files
+*.bak
+*.backup
+
+# Build scripts (local only)
+client/dll/build_*.bat
+client/dll/compile_*.bat
+client/dll/test_*.bat
+client/dll/*.inc
+
+# IDE project files
+*.dproj
