@@ -813,6 +813,14 @@ var
   ModuleOriginalSize, ModuleOriginalCRC, ModuleCompressedSize: Integer;
   ModuleFileStream: TFileStream;
   sCRCError: string;
+  Item: TGetRevisionListByIdOutputItem;
+  StatusItem: TGetRevisionStatusOutputItem;
+  CheckoutItem: TGetCheckoutModuleOutputItem;
+  ModID: Integer;
+  ModuleIdx: Integer;
+  IdxList: TList;
+  Idx: Integer;
+  VersionIdx: Integer;
 begin
   Result := False;
   ModuleID := -1;
@@ -842,27 +850,27 @@ begin
         if GetRevisionListById.OutputItemCount = 0 then
           raise Exception.CreateFmt(SModuleNoRevisions, [ModuleID, ModuleName]);
         for I := 0 to GetRevisionListById.OutputItemCount - 1 do
-          with GetRevisionListById.OutputItems[I] do
+        begin
+          Item := GetRevisionListById.OutputItems[I];
+          LatestRevision.ModuleID := ModuleID;
+          if (ModuleName <> '') then
+            LatestRevision.ModuleName := ModuleName;
+          if (Item.ModulePath <> '') then
+            LatestRevision.ModulePath := Item.ModulePath;
+          LatestRevision.CheckedOut := Item.CheckedOut;
+          LatestRevision.Timestamp := Item.Timestamp;
+          LatestRevision.UserID := Item.UserID;
+          if (Item.Version > LatestRevision.Version) or ((Item.Version = LatestRevision.Version) and
+            (Item.Revision >= LatestRevision.Revision)) then
           begin
-            LatestRevision.ModuleID := ModuleID;
-            if (ModuleName <> '') then
-              LatestRevision.ModuleName := ModuleName;
-            if (ModulePath <> '') then
-              LatestRevision.ModulePath := ModulePath;
-            LatestRevision.CheckedOut := CheckedOut;
-            LatestRevision.Timestamp := Timestamp;
-            LatestRevision.UserID := UserID;
-            if (Version > LatestRevision.Version) or ((Version = LatestRevision.Version) and
-              (Revision >= LatestRevision.Revision)) then
-            begin
-              LatestRevision.RevisionID := RevisionID;
-              LatestRevision.Version := Version;
-              LatestRevision.Revision := Revision;
-            end;
-            LatestRevision.Owner := Owner;
-            LatestRevision.ProjectID := ProjectID;
-            LatestRevision.Hidden := Hidden;
+            LatestRevision.RevisionID := Item.RevisionID;
+            LatestRevision.Version := Item.Version;
+            LatestRevision.Revision := Item.Revision;
           end;
+          LatestRevision.Owner := Item.Owner;
+          LatestRevision.ProjectID := ProjectID;
+          LatestRevision.Hidden := Item.Hidden;
+        end;
       finally
         FreeAndNil(GetRevisionListById);
       end;
@@ -881,16 +889,16 @@ begin
         Connection.SendRequest(GetRevisionStatus);
         ShowLog(GetRevisionStatus);
         for I := 0 to GetRevisionStatus.OutputItemCount - 1 do
-          with GetRevisionStatus.OutputItems[I] do
+        begin
+          StatusItem := GetRevisionStatus.OutputItems[I];
+          ModuleFileName := ChangeFileExt(IncludeTrailingPathDelimiter(StatusItem.ModulePath) + ModuleName, StatusItem.RevisionExtension);
+          if IsFileDirty(ModuleFileName, StatusItem.RevisionOriginalTime) or
+            IsFileDirtyCRC(ModuleFileName, StatusItem.RevisionOriginalCRC) then
           begin
-            ModuleFileName := ChangeFileExt(IncludeTrailingPathDelimiter(ModulePath) + ModuleName, RevisionExtension);
-            if IsFileDirty(ModuleFileName, RevisionOriginalTime) or
-              IsFileDirtyCRC(ModuleFileName, RevisionOriginalCRC) then
-            begin
-              ModuleFilesDirty := True;
-              Break;
-            end;
+            ModuleFilesDirty := True;
+            Break;
           end;
+        end;
 
         // actual implementation:
         // if file was not changed, it still keeps being locked
@@ -915,19 +923,19 @@ begin
         ZipFiles := TStringList.Create;
         try
           for I := 0 to GetRevisionStatus.OutputItemCount - 1 do
-            with GetRevisionStatus.OutputItems[I] do
+          begin
+            StatusItem := GetRevisionStatus.OutputItems[I];
+            ModuleFileName := ChangeFileExt ( IncludeTrailingPathDelimiter(StatusItem.ModulePath) + ModuleName
+                                            , StatusItem.RevisionExtension
+                                            );
+            if JVCSCompressFile(ModuleFileName, ZipFileName) then
+              ZipFiles.Add(ZipFileName)
+            else
             begin
-              ModuleFileName := ChangeFileExt ( IncludeTrailingPathDelimiter(ModulePath) + ModuleName
-                                              , RevisionExtension
-                                              );
-              if JVCSCompressFile(ModuleFileName, ZipFileName) then
-                ZipFiles.Add(ZipFileName)
-              else
-              begin
-                DeleteFile(PChar(ZipFileName));
-                raise Exception.CreateFmt(SCompressFailed, [ModuleFileName]);
-              end;
+              DeleteFile(PChar(ZipFileName));
+              raise Exception.CreateFmt(SCompressFailed, [ModuleFileName]);
             end;
+          end;
           CheckinModule := TJVCSCheckinModule.Create(nil);
           try
             CheckinModule.PutOnly := False;
@@ -1017,6 +1025,14 @@ var
   WantedRevision: TGetRevisionListByIdOutputItem;
   GetRevisionStatus: TJVCSGetRevisionStatus;
   GetCheckoutModule: TJVCSGetCheckoutModule;
+  Item: TGetRevisionListByIdOutputItem;
+  StatusItem: TGetRevisionStatusOutputItem;
+  CheckoutItem: TGetCheckoutModuleOutputItem;
+  ModID: Integer;
+  VersionIdx: Integer;
+  IdxList: TList;
+  Idx: Integer;
+  ModuleIdx: Integer;
 begin
   Result := False;
   ModuleID := -1;
@@ -1083,41 +1099,41 @@ begin
         if GetRevisionListById.OutputItemCount = 0 then
           raise Exception.CreateFmt(SModuleNoRevisions, [ModuleID, ModuleName]);
         for I := 0 to GetRevisionListById.OutputItemCount - 1 do
-          with GetRevisionListById.OutputItems[I] do
+        begin
+          Item := GetRevisionListById.OutputItems[I];
+          WantedRevision.ModuleID := ModuleID;
+          if (ModuleName <> '') then
+            WantedRevision.ModuleName := ModuleName;
+          if (Item.ModulePath <> '') then
+            WantedRevision.ModulePath := Item.ModulePath;
+          WantedRevision.CheckedOut := Item.CheckedOut;
+          WantedRevision.Timestamp := Item.Timestamp;
+          WantedRevision.UserID := Item.UserID;
+          WantedRevision.Owner := Item.Owner;
+          WantedRevision.ProjectID := ProjectID;
+          WantedRevision.Hidden := Item.Hidden;
+          // as next condition may break loop don't assign anything beneath!
+          // Distinct between latest revision and wanted revision
+          if bByRev then
           begin
-            WantedRevision.ModuleID := ModuleID;
-            if (ModuleName <> '') then
-              WantedRevision.ModuleName := ModuleName;
-            if (ModulePath <> '') then
-              WantedRevision.ModulePath := ModulePath;
-            WantedRevision.CheckedOut := CheckedOut;
-            WantedRevision.Timestamp := Timestamp;
-            WantedRevision.UserID := UserID;
-            WantedRevision.Owner := Owner;
-            WantedRevision.ProjectID := ProjectID;
-            WantedRevision.Hidden := Hidden;
-            // as next condition may break loop don't assign anything beneath!
-            // Distinct between latest revision and wanted revision
-            if bByRev then
+            if (Item.Version = nWantVer) and (Item.Revision = nWantRev) then
             begin
-              if (Version = nWantVer) and (Revision = nWantRev) then
-              begin
-                WantedRevision.RevisionID := RevisionID;
-                WantedRevision.Version := Version;
-                WantedRevision.Revision := Revision;
-                // ATT: go out
-                Break;
-              end;
-            end
-            else
-            if (Version > WantedRevision.Version) or ((Version = WantedRevision.Version) and
-              (Revision >= WantedRevision.Revision)) then
-            begin
-              WantedRevision.RevisionID := RevisionID;
-              WantedRevision.Version := Version;
-              WantedRevision.Revision := Revision;
+              WantedRevision.RevisionID := Item.RevisionID;
+              WantedRevision.Version := Item.Version;
+              WantedRevision.Revision := Item.Revision;
+              // ATT: go out
+              Break;
             end;
+          end
+          else
+          if (Item.Version > WantedRevision.Version) or ((Item.Version = WantedRevision.Version) and
+            (Item.Revision >= WantedRevision.Revision)) then
+          begin
+            WantedRevision.RevisionID := Item.RevisionID;
+            WantedRevision.Version := Item.Version;
+            WantedRevision.Revision := Item.Revision;
           end;
+        end;
           if WantedRevision.RevisionID = 0 then
             raise Exception.CreateFmt(SRevisionNotFound, [nWantVer, nWantRev, ModuleName]);
       finally
@@ -1134,12 +1150,12 @@ begin
         Connection.SendRequest(GetRevisionStatus);
         ShowLog(GetRevisionStatus);
         for I := 0 to GetRevisionStatus.OutputItemCount - 1 do
-          with GetRevisionStatus.OutputItems[I] do
-          begin
-            bCheckedOutByMe := CheckedOut and (WantedRevision.Owner = Connection.UserName);
-            if bCheckedOutByMe then
-              Break;
-          end;
+        begin
+          StatusItem := GetRevisionStatus.OutputItems[I];
+          bCheckedOutByMe := StatusItem.CheckedOut and (WantedRevision.Owner = Connection.UserName);
+          if bCheckedOutByMe then
+            Break;
+        end;
           if bCheckedOutByMe then;
       finally
         FreeAndNil(GetRevisionStatus);
@@ -1157,71 +1173,71 @@ begin
         Connection.SendRequest(GetCheckoutModule);
         ShowLog(GetCheckoutModule);
 
-        for I := 0 to GetCheckoutModule.OutputItemCount - 1 do
-          with GetCheckoutModule.OutputItems[I] do
+                for I := 0 to GetCheckoutModule.OutputItemCount - 1 do
+        begin
+          CheckoutItem := GetCheckoutModule.OutputItems[I];
+          // Get to different path?
+          if bDestPath then
+            S := ChangeFileExt(IncludeTrailingPathDelimiter(sDestPath) + WantedRevision.ModuleName, CheckoutItem.ModuleExtension)
+          else
+            S := ChangeFileExt(IncludeTrailingPathDelimiter(WantedRevision.ModulePath) + WantedRevision.ModuleName, CheckoutItem.ModuleExtension);
+          
+          Trim(S);
+          
+          if not DirectoryExists(ExtractFilePath(S)) then
           begin
-            // Get to different path?
-            if bDestPath then
-              S := ChangeFileExt(IncludeTrailingPathDelimiter(sDestPath) + WantedRevision.ModuleName, ModuleExtension)
+            if SyncNoPrompt or bDirNoPrompt then
+              bCreateDirOK := True
             else
-              S := ChangeFileExt(IncludeTrailingPathDelimiter(WantedRevision.ModulePath) + WantedRevision.ModuleName, ModuleExtension);
-              
-            Trim(S);
-            
-            if not DirectoryExists(ExtractFilePath(S)) then
             begin
-              if SyncNoPrompt or bDirNoPrompt then
-                bCreateDirOK := True
-              else
-              begin
-                bCreateDirOK := False;
-                case Prompt(Format(SCreateDir, [PathRemoveSeparator(ExtractFilePath(S))]),
-                  OptionsYesNoAllBreak) of
-                  0:
+              bCreateDirOK := False;
+              case Prompt(Format(SCreateDir, [PathRemoveSeparator(ExtractFilePath(S))]),
+                OptionsYesNoAllBreak) of
+                0:
+                  bCreateDirOK := True;
+                2:
+                  begin
                     bCreateDirOK := True;
-                  2:
-                    begin
-                      bCreateDirOK := True;
-                      bDirNoPrompt := True;
-                    end;
-                  3:
-                    Break;
-                end;
+                    bDirNoPrompt := True;
+                  end;
+                3:
+                  Break;
               end;
-              if bCreateDirOK then
-                ForceDirectories(ExtractFilePath(S));
             end;
-
-            if FileExists(S) then
-            begin
-              if SyncNoPrompt or bFileNoPrompt then
-                bOverwriteFileOK := True
-              else
-              begin
-                bOverwriteFileOK := False;
-                case Prompt(Format(SOverwriteFile, [S]), OptionsYesNoAllBreak) of
-                  0:
-                    bOverwriteFileOK := True;
-                  2:
-                    begin
-                      bOverwriteFileOK := True;
-                      bFileNoPrompt := True;
-                    end;
-                  3:
-                    Break;
-                end;
-              end
-            end
-            else
-              bOverwriteFileOK := True;
-
-            if bOverwriteFileOK then
-            begin
-              GetCheckoutModule.ExtractBlobToFile(S, ModuleBinary);
-              FileSetReadOnlyAttribute(S, False);
-              FileSetUTCDateTime(S, ModuleOriginalTime);
-            end;
+            if bCreateDirOK then
+              ForceDirectories(ExtractFilePath(S));
           end;
+
+          if FileExists(S) then
+          begin
+            if SyncNoPrompt or bFileNoPrompt then
+              bOverwriteFileOK := True
+            else
+            begin
+              bOverwriteFileOK := False;
+              case Prompt(Format(SOverwriteFile, [S]), OptionsYesNoAllBreak) of
+                0:
+                  bOverwriteFileOK := True;
+                2:
+                  begin
+                    bOverwriteFileOK := True;
+                    bFileNoPrompt := True;
+                  end;
+                3:
+                  Break;
+              end;
+            end;
+          end
+          else
+            bOverwriteFileOK := True;
+
+          if bOverwriteFileOK then
+          begin
+            GetCheckoutModule.ExtractBlobToFile(S, CheckoutItem.ModuleBinary);
+            FileSetReadOnlyAttribute(S, False);
+            FileSetUTCDateTime(S, CheckoutItem.ModuleOriginalTime);
+          end;
+        end;
       finally
         FreeAndNil(GetCheckoutModule);
       end;
@@ -1246,6 +1262,11 @@ var
   GetCheckoutModule: TJVCSGetCheckoutModule;
   DirNoPrompt, CreateDirOK, FileNoPrompt, OverwriteFileOK: Boolean;
   CheckoutOnlyModule: TJVCSCheckoutOnlyModule;
+  StatusItem: TGetLatestRevisionsOutputItem;
+  VersionIdx: Integer;
+  IdxList: TList;
+  Idx: Integer;
+  ModID: Integer;
 begin
   Result := False;
   ModuleID := -1;
