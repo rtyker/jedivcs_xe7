@@ -210,4 +210,114 @@ begin
   end;
 end;
 
+// ============================================================================
+// TTableWriter - Unified table output writer to replace repetitive StrAlign calls
+// ============================================================================
+type
+  TColumn = record
+    Title: string;
+    Width: Integer;
+    AlignLeft: Boolean;
+  end;
+
+  TTableWriter = class
+  private
+    FColumns: array of TColumn;
+    FHeaderPrinted: Boolean;
+    FPageSize: Integer;
+    FLinesWritten: Integer;
+    procedure PrintHeader;
+    procedure PrintSeparator;
+    procedure CheckPageBreak;
+  public
+    constructor Create;
+    procedure AddColumn(const ATitle: string; AWidth: Integer; AAlignLeft: Boolean = True);
+    procedure WriteHeader;
+    procedure WriteRow(const AValues: array of string);
+    procedure WriteSeparator;
+    property PageSize: Integer read FPageSize write FPageSize default 20;
+  end;
+
+constructor TTableWriter.Create;
+begin
+  inherited Create;
+  FPageSize := 20;
+  FLinesWritten := 0;
+  FHeaderPrinted := False;
+  SetLength(FColumns, 0);
+end;
+
+procedure TTableWriter.AddColumn(const ATitle: string; AWidth: Integer; AAlignLeft: Boolean = True);
+var
+  idx: Integer;
+begin
+  idx := Length(FColumns);
+  SetLength(FColumns, idx + 1);
+  FColumns[idx].Title := ATitle;
+  FColumns[idx].Width := AWidth;
+  FColumns[idx].AlignLeft := AAlignLeft;
+end;
+
+procedure TTableWriter.PrintHeader;
+var
+  i: Integer;
+begin
+  for i := 0 to High(FColumns) do
+    Write(StrAlign(FColumns[i].Title, FColumns[i].Width), ' ');
+  Writeln;
+  PrintSeparator;
+end;
+
+procedure TTableWriter.PrintSeparator;
+var
+  i: Integer;
+begin
+  for i := 0 to High(FColumns) do
+  begin
+    Write(StringOfChar('=', FColumns[i].Width), ' ');
+  end;
+  Writeln;
+end;
+
+procedure TTableWriter.CheckPageBreak;
+begin
+  if (FLinesWritten > 0) and (FLinesWritten mod FPageSize = 0) then
+  begin
+    Writeln;
+    PrintHeader;
+  end;
+end;
+
+procedure TTableWriter.WriteHeader;
+begin
+  if not FHeaderPrinted then
+  begin
+    PrintHeader;
+    FHeaderPrinted := True;
+  end;
+end;
+
+procedure TTableWriter.WriteRow(const AValues: array of string);
+var
+  i: Integer;
+  val: string;
+begin
+  CheckPageBreak;
+  for i := 0 to High(AValues) do
+  begin
+    if i < Length(FColumns) then
+      val := AValues[i]
+    else
+      val := '';
+    Write(StrAlign(val, FColumns[i].Width), ' ');
+  end;
+  Writeln;
+  Inc(FLinesWritten);
+end;
+
+procedure TTableWriter.WriteSeparator;
+begin
+  PrintSeparator;
+end;
+
 end.

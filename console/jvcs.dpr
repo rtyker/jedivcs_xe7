@@ -3638,6 +3638,9 @@ end;
 
 begin
   try
+    // Set console code page to Windows-1252 (Western European) for proper accented character display
+    SetConsoleOutputCP(1252);
+    SetConsoleCP(1252);
     SetConsoleTitle('JEDI VCS console client');
     ShowBanner;
     CheckRequiredLibs;
