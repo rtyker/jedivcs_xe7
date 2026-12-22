@@ -22,24 +22,32 @@
 
 ## 🔴 CRÍTICO (2 itens)
 
-### BACKLOG-001: Encoding de Acentos no Console Wine (Item 3.12 pendente)
+### BACKLOG-001: Encoding de Acentos no Console Wine (Item 3.12 pendente) - PARCIALMENTE ENDEREÇADO
 - **Problema**: Caracteres acentuados exibem como `????` (ex: `Criação` → `Cria???o`)
-- **Causa**: Wine console usa CP850/CP437; Delphi app emite CP1252; terminal recebe corrompido
-- **Tentativas falharam**: `SetConsoleOutputCP(1252)`, `WINECP=1252`, `iconv`, `wineconsole --backend=curses`, registry `DefaultConsoleCP`
-- **Solução necessária**: 
-  - Opção A: Usar `WriteConsoleW` (Unicode) no Delphi + detectar se stdout é console
-  - Opção B: Wrapper externo (`python3 fix_encoding.py`) que converte CP1252→UTF-8
-  - Opção C: Escrever saída em arquivo temporário UTF-8 + `type` no terminal
+- **Causa Raiz**: Oracle client (OCI) → Delphi string conversion perde acentos **antes** da saída no console
+  - Database armazena CP1252 correto: `Criação` = `43726961E7E36F` (E7=ç, E3=ã)
+  - OCI retorna dados mas conversão para UnicodeString Delphi falha para chars > 0x7F
+  - Console output layer recebe strings já corrompidas (`?` em vez de acentos)
+- **Infraestrutura Implementada** (commit 57a2e97):
+  - Nova unit `ConsoleOutput.pas` com detecção de Wine via `WINEPREFIX`
+  - Cria arquivo temporário UTF-8 com BOM para wrapper script
+  - `TTableWriter` usa `ConsoleWriteLine` (pronto para Unicode)
+  - Arquivo temp em `C:\users\<user>\AppData\Local\Temp\jvcs_wine_output_<PID>.tmp`
+- **Próximos Passos** (root cause fix):
+  - Fix em `JVCSConnect.pas` / `JVCSClasses.pas` / OCI layer para conversão correta CP1252→UTF-16
+  - Ou usar `OCI_CHARSET_ID` / `NLS_LANG` correto na conexão Oracle
+  - Wrapper script ler arquivo temp e exibir com `cat`/`iconv`
 - **Impacto**: UX quebrada para usuários PT-BR; descrições de projetos/módulos ilegíveis
-- **Esforço**: Médio-Alto (requer mudança na camada de saída)
+- **Esforço**: Alto (requer mudança na camada OCI/connectivity)
 
-### BACKLOG-002: Ausência de Tratamento de Exceção em `CheckinModule` (linha 1029)
+### BACKLOG-002: Ausência de Tratamento de Exceção em `CheckinModule` - **COMPLETO** (commit 7fe3951)
 ```pascal
 // no exception handling!
 ```
 - **Local**: `CmdProcCheckinModule`, após `ZipFiles.AddFile(ModuleFileName, ExtractFileName(ModuleFileName))`
 - **Risco**: Se compressão falhar, exception não tratada vaza para usuário
-- **Correção**: Envolver em `try/except` com `FreeAndNil(ZipFiles)` e mensagem amigável
+- **Correção Aplicada**: `try/except` envolvendo `CRCInt`, `GetSizeOfFile`, `TFileStream.Create`, `AddInputItem` com mensagem contextual `'Checkin failed for file "%s": %s'`
+- **Verificação**: Build OK, 10837 testes PASS, regressão 15/10 baseline
 
 ---
 
