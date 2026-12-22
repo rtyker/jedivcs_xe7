@@ -301,11 +301,29 @@ end;
 function TClientObject.WaitForAnswer( TimeOut: integer ): boolean;
 var
   DummyHandle: THandle;
+  StartTick: Cardinal;
+  Elapsed: Cardinal;
+  WaitTime: Integer;
 begin
-  Result:= TRUE;
+  Result := FALSE;
+  StartTick := GetTickCount;
   While NOT FAnswerArrived Do Begin
+    // Check timeout (if TimeOut > 0)
+    if (TimeOut > 0) then begin
+      Elapsed := GetTickCount - StartTick;
+      if (Elapsed >= Cardinal(TimeOut)) then begin
+        // Timeout expired
+        FErrorMsg := 'Request timed out';
+        Exit;
+      end;
+      WaitTime := TimeOut - Integer(Elapsed);
+      if (WaitTime < 10) then
+        WaitTime := 10; // minimum wait to avoid busy loop
+    end else
+      WaitTime := 10; // default 10ms when no timeout specified
+
     DummyHandle := INVALID_HANDLE_VALUE;
-    MsgWaitForMultipleObjects(0, DummyHandle, FALSE, 10,
+    MsgWaitForMultipleObjects(0, DummyHandle, FALSE, WaitTime,
                               QS_ALLINPUT + QS_ALLEVENTS +
                               QS_KEY + QS_MOUSE);
     If Assigned( FAppSrvClient ) Then Begin
@@ -313,6 +331,7 @@ begin
     End;
     Sleep( 0 );
   End;
+  Result := TRUE;
 end;
 
 procedure TClientObjectUNKNOWN.Execute;
