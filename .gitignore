@@ -40,3 +40,7 @@ client/dll/*.inc
 
 # IDE project files
 *.dproj
+
+# Redistribuiveis - binarios locais (versionar se desejado)
+!console/redist/jvcs.exe
+!console/redist/FVCSCrypt.dll
