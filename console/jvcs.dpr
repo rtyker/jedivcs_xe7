@@ -1026,33 +1026,40 @@ begin
                 ModuleOriginalTime := FileGetUTCDateTime(ModuleFileName);
                 ModuleOriginalSize := GetSizeOfFile(ModuleFileName);
 //THu                ModuleOriginalCRC  := GetFileCrc32(ModuleFileName);
-                // no exception handling!
-                ModuleOriginalCRC  := CRCInt(ModuleFileName, sCRCError);
-                if sCRCError <> '' then
-                  raise Exception.CreateFmt(SCannotReadForCRC, [ModuleFileName, sCRCError]);
-                ModuleCompressedSize := GetSizeOfFile(ZipFiles[I]);
-                ModuleFileStream := TFileStream.Create(ZipFiles[I], fmOpenRead);
                 try
-                  CheckinModule.AddInputItem( ProjectID
-                                            , Connection.UserID
-                                            , ModuleID
-                                            , 0
-                                            , LatestRevision.RevisionID
-                                            , LatestRevision.Version
-                                            , LatestRevision.Revision + 1
-                                            , ModuleOriginalTime
-                                            , ModuleOriginalSize
-                                            , ModuleOriginalCRC
-                                            , ModuleCompressedSize
-                                            , RevisionExtension
-                                            , ModuleFileStream
-                                            , CheckinComment
-                                            , 0
-                                            , ModuleFileName
-                                            , FamilyID
-                                            );
-                finally
-                  FreeAndNil(ModuleFileStream);
+                  ModuleOriginalCRC := CRCInt(ModuleFileName, sCRCError);
+                  if sCRCError <> '' then
+                    raise Exception.CreateFmt(SCannotReadForCRC, [ModuleFileName, sCRCError]);
+                  ModuleCompressedSize := GetSizeOfFile(ZipFiles[I]);
+                  ModuleFileStream := TFileStream.Create(ZipFiles[I], fmOpenRead);
+                  try
+                    CheckinModule.AddInputItem( ProjectID
+                                              , Connection.UserID
+                                              , ModuleID
+                                              , 0
+                                              , LatestRevision.RevisionID
+                                              , LatestRevision.Version
+                                              , LatestRevision.Revision + 1
+                                              , ModuleOriginalTime
+                                              , ModuleOriginalSize
+                                              , ModuleOriginalCRC
+                                              , ModuleCompressedSize
+                                              , RevisionExtension
+                                              , ModuleFileStream
+                                              , CheckinComment
+                                              , 0
+                                              , ModuleFileName
+                                              , FamilyID
+                                              );
+                  finally
+                    FreeAndNil(ModuleFileStream);
+                  end;
+                except
+                  on E: Exception do
+                  begin
+                    // Wrap exception with file context for better debugging
+                    raise Exception.CreateFmt('Checkin failed for file "%s": %s', [ModuleFileName, E.Message]);
+                  end;
                 end;
               end;
             Connection.SendRequest(CheckinModule);
