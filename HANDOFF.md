@@ -31,14 +31,13 @@ Decisões do usuário:
 | Projeto | Arquivo | Situação |
 |---|---|---|
 | Cliente GUI | `client/gui/Jedivcs.dproj` | compila; funcionamento aprovado pelo usuário antes da reorganização |
-| Cliente console | `console/jvcs.dproj` | compila; só foi testado que abre |
+| Cliente console | `console/jvcs.dproj` | compila e executa; **15/25 comandos validados** contra servidor real (21/12/2026) |
 | DLL de cripto nova | `crypt/dll/FVCSCrypt.dproj` | compila e confere com a original (ver abaixo) |
-| Servidor | `server/JVCSSrv.dpr` | **não compila** |
+| Servidor | `server/JVCSSrv.dproj` | compila e roda no Wine (Oracle via FireDAC); **validado contra Oracle Docker** `oracle_jedi_vcs` (21/12/2026) |
 | Diff | `client/diff/JEDIVCSDiff.dpr` | não portado, não tentado |
 | DLL da IDE | `client/dll/JediVCSDLL.dpr` | **não compila**; o `.dpr` commitado aponta para 30 arquivos que não existem |
 
-Depois da limpeza de código (`600fa6a`) a GUI compila, abre e fecha normalmente, mas o usuário
-ainda não confirmou o uso (abrir projetos, histórico, ordenar colunas, acentuação).
+Depois da limpeza de código (`600fa6a`) a GUI compila, abre e fecha normalmente. Em 18/12/2026, com as units compartilhadas movidas para `common\`, o usuário testou a GUI e confirmou que funciona.
 
 Git: branch `main`, remoto `origin` em `rtyker/jedivcs_xe7` por SSH, com chave própria deste repositório
 (configurada em `core.sshCommand`).
@@ -65,8 +64,7 @@ Componentes em `C:\componentes\xe7\`: JVCL 3.49 e JCL, VirtualTreeView 7.6.6, Sy
   28591) para não estragar acentos. Há finais de linha mistos.
 - O msbuild com o Library Path completo estoura o limite de linha de comando; por isso o script
   chama o `dcc32` direto.
-- `client/gui`, `client/diff`, `client/dll` e `console` têm **cópias** de várias units, algumas
-  diferentes entre si. Corrigir numa não corrige nas outras.
+- As units do cliente que o console e a GUI compartilham ficam **uma só vez em `common\`**: `JVCSClasses`, `JVCSClientConsts`, `JVCSClientDispatcher`, `JVCSClientFunctions`, `JVCSClientObj`, `JVCSClientObjBase`, `JVCSConnect`, `JVCSNewClientObj`, `JVCSTypes`, `TZHandling` e `JVCSFunctions` (esta também do servidor). Corrigir ali vale para todos. As diretivas por projeto (`JVCSCONSOLECLIENT`, `NOFORMS`) vêm do `compopt.inc` de cada projeto. Continuam duplicadas só as units de tela entre `client/gui` e `client/dll` (a DLL ainda não compila) e o `compopt.inc`.
 - `components\ClientListView.pas` redeclara `TListView`; precisa vir depois de `Vcl.ComCtrls` no
   `uses`. Substitui o antigo componente de terceiros, sem pacote de design.
 
@@ -82,14 +80,37 @@ Componentes em `C:\componentes\xe7\`: JVCL 3.49 e JCL, VirtualTreeView 7.6.6, Sy
 
 ### Servidor
 
-Primeiros erros na última tentativa (podem vir outros depois):
+Compila e roda no Wine (XE7). Estado em 21/12/2026:
 
-1. `server/COND_DEF.INC(55)`: expressão do Free Pascal que o XE7 não aceita.
-2. `server/JVCSSrv.dpr`: `FastMM4` não encontrado. Ele, `FastMove` e `FastcodeCompareText`
-   provavelmente podem sair.
+- `server/JVCSSrv.dproj` criado (o servidor não tinha projeto XE7). Define `ORACLESRV` e
+  `SRVCRYPTINTERNAL`. Banco do usuário: Oracle.
+- O DataModule original (`DMMain`, da NCOCI) não existe em lugar nenhum do histórico do
+  repositório; `server/SrvDM.pas` foi criado com `SQLConn: TFDConnection`.
+- A camada de banco (`SrvDBDef.pas`) foi portada da NCOCI/OCI para FireDAC
+  (`TFDConnection`/`TFDQuery`), mantendo as propriedades que o resto do servidor usa.
+- A `ServerCrypt.dll` não existe nesta máquina (o exe antigo a carrega em runtime);
+  `crypt/ServerCryptInt.pas` tem agora a implementação interna (`SRVCRYPTINTERNAL`) usando
+  a mesma cripto do cliente (`crypt/dll/FVCSCryptCore.pas`).
+- **Runtime validado**: Wine prefix gravável `/tmp/opencode/wine_jvcsrv`, Oracle Instant Client
+  12.2 via symlink, display `:0` ou Xvfb `:99`. Conecta ao Oracle Docker `oracle_jedi_vcs`
+  (porta 1528 → 1521, serviço XE, user `jedi/jedi`).
+- Fixes necessários para build/execução:
+  - `SrvDBDef.pas`: `Params['Database']` (não `ParamByName`)
+  - `JVCSSrv.dpr`: units `VclUI`, `StanIntf`, `StanOption` no `uses`
+  - `RBroker.pas`: `CrackHeader` conversão AnsiString para function codes Unicode
+- Script de startup: `start_docker_server.sh` (checks container, espera healthy, cria prefix,
+  mata PID exato do servidor antigo, sobe JVCSSrv.exe, espera porta 2106).
 
-**Perguntar antes qual banco de dados o usuário usa**; isso define o que precisa compilar.
-O usuário disse que veria o servidor depois.
+### Console (regressão)
+
+- Projeto de teste descartável criado no Oracle (ID 84: `teste_jvcs_regressao_20261222_012708`):
+  - 3 módulos família 3 (`.pas` + `.dfm`): normal, oculto, acentuado
+  - 1 label: `LABEL_TESTE_REGRESSAO_20261222_012708`
+  - Arquivos em `c:\teste_jvcs\`
+- Script de regressão: `console/test_regression.sh` (25 comandos, 15 PASS / 10 FAIL)
+  - Falhas esperadas: `getmodule/checkout/undocheckout` precisam `openproject` prévio; `syncproject` falha pois blobs dummy não são ZIP válido
+  - Baseline salvo em `compilados/regression_<timestamp>/summary.log`
+- Encoding: acentos aparecem como `????` no output do console (item 3.12 do plano)
 
 ### Diff e DLL da IDE
 

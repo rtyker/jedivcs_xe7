@@ -46,7 +46,7 @@ Diretivas do console em `COMPOPT.INC`: `JVCSCONSOLECLIENT` e `NOFORMS` (sem VCL 
 
 | # | Questão | Situação |
 |---|---|---|
-| 1 | Existe servidor e projeto descartável para testes? | ainda não; bloqueia a Fase 0 |
+| 1 | Existe servidor e projeto descartável para testes? | **SIM** (21/12/2026): Oracle Docker `oracle_jedi_vcs` + projeto ID 84 `teste_jvcs_regressao_20261222_012708` — Fase 0 desbloqueada |
 | 2 | Erro de sintaxe e falhas dentro de `input` terminam com código 0. Mudar para erro? | mantido o comportamento atual |
 | 3 | `-help` deve funcionar sem servidor? | mantido |
 | 4 | `BRANCHING` pode ser removido? | mantido |
